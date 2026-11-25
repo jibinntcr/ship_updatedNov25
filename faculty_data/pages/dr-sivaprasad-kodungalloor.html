@@ -1,0 +1,754 @@
+
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <title>Faculty | Department of Shiptechnology</title>
+    <meta content="width=device-width, initial-scale=1.0" name="viewport">
+    <meta content="" name="keywords">
+    <meta content="" name="description">
+
+    <!-- Favicon -->
+    <link rel="shortcut icon" href="images/favicon.png" />
+
+
+    <!-- Google Web Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Roboto:wght@500;700&display=swap"
+        rel="stylesheet">
+
+    <!-- Icon Font Stylesheet -->
+    <!-- <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.10.0/css/all.min.css" rel="stylesheet"> -->
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.4.1/font/bootstrap-icons.css" rel="stylesheet">
+    <link href="./lib/icons/css/all.css" rel="stylesheet">
+
+    <!-- Libraries Stylesheet -->
+    <link href="lib/animate/animate.min.css" rel="stylesheet">
+    <link href="lib/owlcarousel/assets/owl.carousel.min.css" rel="stylesheet">
+
+    <!-- Customized Bootstrap Stylesheet -->
+    <link href="css/bootstrap.min.css" rel="stylesheet">
+
+    <!-- Template Stylesheet -->
+    <link href="css/style.css" rel="stylesheet">
+    <link href="css/facultyDetails.css" rel="stylesheet">
+
+</head>
+
+<body>
+    <!-- Spinner Start -->
+    <div id="spinner"
+        class="show bg-white position-fixed translate-middle w-100 vh-100 top-50 start-50 d-flex align-items-center justify-content-center">
+        <div class="spinner-grow text-primary" style="width: 3rem; height: 3rem;" role="status">
+            <span class="sr-only">Loading...</span>
+        </div>
+    </div>
+    <!-- Spinner End -->
+
+
+    <!-- Navbar Start -->
+    <!-- Topbar Start -->
+<div class="wrap bg-upper-nav upper-header py-2 px-0">
+    <div class="container">
+        <div class="row justify-content-between">
+            <div class="col d-flex">
+                <p class="mt-2 mb-2 d-flex">
+                <p class="mb-0 me-4 text-white"><span class="fa fa-envelope"></span>
+                    <a class="text-white" href="mailto:ship@cusat.ac.in">ship@cusat.ac.in</a>
+                </p>
+                <p class="mb-0 text-white"><span class="fa fa-phone-alt"></span>
+                    <a class="text-white" href=" tel:+914842575714">0484-2575714</a>
+                </p>
+                </p>
+            </div>
+            <div class="col d-flex justify-content-end">
+                <div class="social-media">
+                    <p class="mb-0 d-flex">
+                        <a class="text-white d-flex align-items-center justify-content-center border-separator me-4" href="https://www.cusat.ac.in/" target="_blank">CUSAT Website</a>
+                        <a class="text-white d-flex align-items-center justify-content-center " href="https://admissions.cusat.ac.in/" target="_blank">Admissions</a>
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<!-- Topbar End -->
+
+
+<!-- Navbar Start -->
+<nav class="navbar navbar-expand-lg bg-white shadow navbar-light sticky-top px-4 px-lg-5">
+    <a href="index.php" class="navbar-brand d-flex align-items-center">
+        <img class="img-fluid me-3 m-0" src="img/logo.png" alt="logo">
+    </a>
+    <button type="button" class="navbar-toggler" data-bs-toggle="collapse" data-bs-target="#navbarCollapse">
+        <span class="navbar-toggler-icon"></span>
+    </button>
+    <div class="collapse navbar-collapse" id="navbarCollapse">
+        <div class="navbar-nav mx-auto bg-new-nav pe-4 py-3 py-lg-0 fac-img-curv">
+            <div class="nav-item dropdown">
+                <a href="#" class="nav-link dropdown-toggle" data-bs-toggle="dropdown">Academics</a>
+                <div class="dropdown-menu bg-light border-0 m-0">
+                    <a href="course.php" class="dropdown-item">Courses</a>
+                    <!-- <a href="uploads/Programme Educational Objective(PEO).pdf" target="_blank"
+                        class="dropdown-item">Program Educational
+                        Objectives</a>
+                    <a href="uploads/Programmes outcome(PO).pdf" target="_blank" class="dropdown-item">Program
+                        Outcomes (POs)</a>
+                    <a href="uploads/Programme specific outcome(PSO).pdf" target="_blank" class="dropdown-item">Program
+                        Specific
+                        Outcomes (PSOs)</a> -->
+                    <!-- <a href="research.php" class="dropdown-item">Research</a> -->
+                </div>
+            </div>
+            <div class="nav-item dropdown">
+                <a href="#" class="nav-link dropdown-toggle" data-bs-toggle="dropdown">People </a>
+                <div class="dropdown-menu bg-light border-0 m-0" style="width: 220px;">
+                    <a href="faculty.php" class="dropdown-item">Faculty</a>
+                    <a href="technical-fac.php" class="dropdown-item">Technical Staff</a>
+                    <!-- <a href="administrative-staff.php" class="dropdown-item">Administrative Staff</a> -->
+                </div>
+            </div>
+            <div class=" nav-item dropdown">
+                <a href="#" class="nav-link dropdown-toggle" data-bs-toggle="dropdown">Research &amp;
+                    Facilities</a>
+                <div class="dropdown-menu bg-light border-0 m-0">
+                    <a href="phd.php" target="_blank" class="dropdown-item">Ph.D.</a>
+                    <a href="facilities.php" target="_blank" class="dropdown-item">Facilities</a>
+                    <a href="mou.php" class="dropdown-item">MoU</a>
+                    <!-- <a href="funded-projects.php" class="dropdown-item">Funded Project</a> -->
+                    <a href="achivements.php" class="dropdown-item">Achievements</a>
+                    <a href="Current-PhD-students.php" class="dropdown-item">Current Ph.D. Sudents</a>
+                    <a href="PhD-awarded.php" class="dropdown-item">Ph.D. Awarded</a>
+                </div>
+            </div>
+            <!-- <div class=" nav-item dropdown">
+                <a href="library.php" class="nav-link dropdown-toggle" data-bs-toggle="dropdown">Library</a>
+                <div class="dropdown-menu bg-light border-0 m-0">
+                    <a href="https://sites.google.com/view/shiptechnologylibrarycusat/home" target="_blank"
+                        class="dropdown-item">Department Library</a>
+
+                </div>
+            </div> -->
+
+            <div class="nav-item dropdown">
+                <a href="#" class="nav-link dropdown-toggle" data-bs-toggle="dropdown">Library </a>
+                <div class="dropdown-menu bg-light border-0 m-0" style="width: 270px;">
+                    <a href="library.php" class="dropdown-item">Library</a>
+                    <a href="https://sites.google.com/view/shiptechnologylibrarycusat/home" target="_blank" class="dropdown-item">Department Library</a>
+                </div>
+            </div>
+
+
+            <!-- <a href="library.php" class="nav-item nav-link">Library</a> -->
+            <a href="gallery.php" class="nav-item nav-link">Gallery</a>
+            <div class="nav-item dropdown">
+                <a href="#" class="nav-link dropdown-toggle" data-bs-toggle="dropdown">Connect </a>
+                <div class="dropdown-menu bg-light border-0 m-0" style="width: 270px;">
+                    <a href="https://snas.in/" target="_blank" class="dropdown-item">SNAS</a>
+                    <a href="https://descon.cusat.ac.in/" target="_blank" class="dropdown-item">DESCON</a>
+                    <a href="https://estudents.cusat.ac.in/" target="_blank" class="dropdown-item">Exam
+                        Registration</a>
+                    <a href="https://ugcsct.cusat.ac.in/" target="_blank" class="dropdown-item">Equal Opprotunity
+                        cell</a>
+                    <!-- <a href="#" target="_blank" class="dropdown-item">Students Grievance <br>
+                        Redressal Committee 2022</a>
+                    <a href="#" target="_blank" class="dropdown-item">Students Grievance <br>
+                        Redressal Form</a> -->
+                    <a href="https://cusat.ac.in/student/antiragging.php" target="_blank" class="dropdown-item">Anti
+                        Ragging Cell</a>
+                    <a href="https://cusatech.cusat.ac.in/" target="_blank" class="dropdown-item">CUSAT
+                        Tech</a>
+                    <a href="https://swayam.gov.in/nc_details/NPTEL" target="_blank" class="dropdown-item">Swayam</a>
+                    <a href="https://www.dostas.org/" target="_blank" class="dropdown-item">Department
+                        Alumni (DOSTAS)</a>
+                    <a href="https://alumni.cusat.ac.in/" target="_blank" class="dropdown-item">University Alumni</a>
+
+                </div>
+            </div>
+            <a href="contact.php" class="nav-item nav-link">Contact</a>
+            <!-- <div class="nav-item dropdown">
+                <a href="#" class="nav-link dropdown-toggle" data-bs-toggle="dropdown">Pages</a>
+                <div class="dropdown-menu bg-light border-0 m-0">
+                    <a href="feature.html" class="dropdown-item">Features</a>
+                    <a href="quote.html" class="dropdown-item">Free Quote</a>
+                    <a href="team.html" class="dropdown-item">Our Team</a>
+                    <a href="testimonial.html" class="dropdown-item">Testimonial</a>
+                    <a href="404.html" class="dropdown-item">404 Page</a>
+                </div>
+            </div> -->
+            <!-- <a href="contact.html" class="nav-item nav-link active">Contact Us</a> -->
+        </div>
+
+    </div>
+</nav>
+<!-- Navbar End -->    <!-- Navbar End -->
+    
+    <!-- Page Header Start -->
+    <div class="container-fluid page-header py-5" style="margin-bottom: 6rem;">
+        <div class="container py-5">
+            <h1 class="display-3 text-white mb-3 animated slideInDown">Dr. Sivaprasad Kodungalloor</h1>
+            <nav aria-label="breadcrumb animated slideInDown">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a class="text-white" href="index.php">Home</a></li>
+                    <li class="breadcrumb-item"><a class="text-white" href="faculty.php">Faculty</a></li>
+                    <li class="breadcrumb-item text-white active" aria-current="page"> Dr. Sivaprasad Kodungalloor                    </li>
+                </ol>
+            </nav>
+        </div>
+    </div>
+    <!-- Page Header End -->
+
+
+    <!-- About Start -->
+    <div class="container-fluid py-5 px-lg-0" style="overflow:hidden;">
+        <div class="container  about py-5 px-lg-0 element">
+            <div class="row g-5 mx-lg-5">
+                <div class="col-12 mx-lg-2 col-lg-3 ps-lg-0 wow fadeInLeft" data-wow-delay="0.1s"
+                    style="min-height: 400px;">
+                    <!-- card  -->
+                    <div class="card overflow-hidden card1" style="width: 18rem; border-radius: 25px;">
+                        <img src="uploads/sivaprasad kodungallur.png" class="card-img-top img-fluid"
+                            style="border-radius: 15px;" alt="faculty image" />
+                        <div class="card-body text-center">
+                            <h4 class="card-title text-uppercase ">
+                                Dr. Sivaprasad Kodungalloor                            </h4>
+                            <p class="card-text thick">Professor ( On deputation to APJ Abdul Kalam Technological University as Vice Chancellor)</p>
+                        </div>
+                        <hr class="my-2">
+                        <div class="card-body ">
+                            <h6 class="card-title text-uppercase mb-3 ">
+                                CONTACT INFO
+                            </h6>
+                            <div class="small-text ">
+                                <div class="row mb-md-3 mb-2">
+                                    <div class="col-2"> <i class="fa fa-envelope "></i></div>
+                                    <div class="col-10 text-right"><a class="white col-11"
+                                            href="mailto:sivachinta1965@gmail.com">sivachinta1965@gmail.com</a>
+                                    </div>
+                                </div>
+                                <div class="row mb-md-3 mb-2">
+                                    <div class="col-2">
+                                        <i class="fas fa-map-marker-alt"></i>
+                                    </div>
+                                    <div class="col-10 text-right">Professor, Department of Ship Technology, Cochin University of Science and Technology</div>
+                                </div>
+                                <div class="row">
+                                    <div class="col-2"> <i class="fa fa-address-book"></i></div>
+                                    <div class="col-10 text-right">
+                                        <a class="white col-11" href="https://iqac.cusat.ac.in/Web/profile_view/240/Prof.SIVAPRASADK">CUSAT IQAC
+                                            Profile</a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <!-- card end -->
+                <div class="col-lg-8 mx-lg-2 col-md-12 about-text wow fadeInUp justify-para" data-wow-delay="0.3s">
+                    <h1 class="mb-5 title-color ">Dr. Sivaprasad Kodungalloor </h1>
+                    <p class="mb-5 " style="margin-right: 3%;">Member of Board of Directors, Bharath Heavy Electricals Ltd, ( BHEL) A Navarathna Company under Ministry of Heavy industries, Government of India( since November 2021),* Member of India technical Committee, ClassNK, Japanese Ship Classification Society, Tokyo ( since December 2021)*Pioneering PhD in Ship Recycling in the World* Member of Bureau of Indian Standards ( since 2019)* Member of Research Board , Central University, Indian Maritime University, Chennai ( since 2020)* Member of DRDO Expert Committee( Since 2018)* Member of National Monitoring Committee on Minority Education, Ministry of Education, Government of India ( Since 2018)*Former Member of Executive Council & Court, Central University , Indian Maritime University Chennai( 2015-2018)*Member , Board of Studies, Abdul Kalam Kerala Technical University Thiruvananthapuram( since 2021)* Member of Board of Studies and Faculty of Technology, Defense Studies and Naval Architecture and Ship Building, Cochin University of S&T                    </p>
+                    <i class="fa-solid fa-book-open-readertext-primary fa-3x"></i>
+                    <div>
+                        <div class="col-lg-12 feature-text wow fadeInUp" data-wow-delay="0.1s">
+                            <h2 class="mb-5">Field Of Special Interest</h2>
+                            <div class="d-flex flex-wrap ">
+
+
+                                <!-- SPECIAL INTEREST 1 START -->
+                                                                <div class="d-flex col-md-5  mb-5 mx-3 wow fadeInUp" data-wow-delay="0.3s">
+                                    <i class="fa-solid fa-paperclip text-primary fa-2x flex-shrink-0"></i>
+                                    <div class="ms-4">
+                                        <h5>Ship Recycling</h5>
+                                    </div>
+                                </div>
+                                                                <!-- SPECIAL INTEREST 1 END -->
+
+                                <!-- SPECIAL INTEREST2  START -->
+                                                                <div class="d-flex col-md-5  mb-5 mx-3 wow fadeInUp" data-wow-delay="0.3s">
+                                    <i class="fa-solid fa-paperclip text-primary fa-2x flex-shrink-0"></i>
+                                    <div class="ms-4">
+                                        <h5>Inland waterways Transport</h5>
+                                    </div>
+                                </div>
+                                                                <!-- SPECIAL INTEREST 2 END -->
+
+                                <!-- SPECIAL INTEREST 3 START -->
+                                                                <div class="d-flex col-md-5  mb-5 mx-3 wow fadeInUp" data-wow-delay="0.3s">
+                                    <i class="fa-solid fa-paperclip text-primary fa-2x flex-shrink-0"></i>
+                                    <div class="ms-4">
+                                        <h5>Information Technology in Maritime Sector</h5>
+                                    </div>
+                                </div>
+                                                                <!-- SPECIAL INTEREST 3 END -->
+
+                                <!-- SPECIAL INTEREST 4  START -->
+                                                                <!-- SPECIAL INTEREST 4 END -->
+
+                                <!-- SPECIAL INTEREST 5  START -->
+                                                                <!-- SPECIAL INTEREST 5 END -->
+
+                                <!-- SPECIAL INTEREST 6  START -->
+                                                                <!-- SPECIAL INTEREST 6 END -->
+
+                                <!-- SPECIAL INTEREST 7  START -->
+                                                                <!-- SPECIAL INTEREST 7 END -->
+
+                                <!-- SPECIAL INTEREST 8  START -->
+                                                                <!-- SPECIAL INTEREST 8 END -->
+
+                                <!-- SPECIAL INTEREST 9  START -->
+                                                                <!-- SPECIAL INTEREST 9 END -->
+
+                                <!-- SPECIAL INTEREST2  START -->
+                                                                <!-- SPECIAL INTEREST 10 END -->
+
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!-- About End -->
+        <div class="col-lg-12 feature-text wow fadeInUp" data-wow-delay="0.1s">
+            <h2 class="mb-5">Experience</h2>
+            <div class="d-flex flex-wrap ">
+
+                <!-- EXPERIENCE 1  START -->
+                
+                <div class="d-flex col-md-5  mb-5 mx-3 wow fadeInUp" data-wow-delay="0.3s">
+                    <i class="fa-solid fa-briefcase text-primary fa-2x flex-shrink-0"></i>
+                    <div class="ms-4">
+                        <h5>Junior Naval Architect </h5>
+                        <p class="mb-0"> Mazagon Docks Limited, Mumbai(1989-1994)</p>
+                    </div>
+                </div>
+                                <!-- EXPERIENCE 1  END -->
+
+                <!-- EXPERIENCE 2   START -->
+                
+                <div class="d-flex col-md-5  mb-5 mx-3 wow fadeInUp" data-wow-delay="0.3s">
+                    <i class="fa-solid fa-briefcase text-primary fa-2x flex-shrink-0"></i>
+                    <div class="ms-4">
+                        <h5>Lecturer</h5>
+                        <p class="mb-0">Department of Ship Technology-1994-2006</p>
+                    </div>
+                </div>
+                                <!-- EXPERIENCE 2  END -->
+
+                <!-- EXPERIENCE 3  START -->
+                
+                <div class="d-flex col-md-5  mb-5 mx-3 wow fadeInUp" data-wow-delay="0.3s">
+                    <i class="fa-solid fa-briefcase text-primary fa-2x flex-shrink-0"></i>
+                    <div class="ms-4">
+                        <h5>Reader</h5>
+                        <p class="mb-0">Department of Ship Technology 2006-2014</p>
+                    </div>
+                </div>
+                                <!-- EXPERIENCE 3  END -->
+
+                <!-- EXPERIENCE 4  START -->
+                
+                <div class="d-flex col-md-5  mb-5 mx-3 wow fadeInUp" data-wow-delay="0.3s">
+                    <i class="fa-solid fa-briefcase text-primary fa-2x flex-shrink-0"></i>
+                    <div class="ms-4">
+                        <h5>Professor</h5>
+                        <p class="mb-0">Department of Ship Technology 2014 till date</p>
+                    </div>
+                </div>
+                                <!-- EXPERIENCE 4  END -->
+
+                <!-- EXPERIENCE 5  START -->
+                                <!-- EXPERIENCE 5  END -->
+
+                <!-- EXPERIENCE 6  START -->
+                                <!-- EXPERIENCE 6  END -->
+
+                <!-- EXPERIENCE 7  START -->
+                                <!-- EXPERIENCE 7  END -->
+
+                <!-- EXPERIENCE 8  START -->
+                                <!-- EXPERIENCE 8  END -->
+
+                <!-- EXPERIENCE 9  START -->
+                                <!-- EXPERIENCE 9  END -->
+
+                <!-- EXPERIENCE 10  START -->
+                                <!-- EXPERIENCE 10  END -->
+
+
+            </div>
+        </div>
+        <div class="col-lg-12 feature-text wow fadeInUp" data-wow-delay="0.1s">
+            <h2 class="mb-5">Education</h2>
+            <div class="d-flex flex-wrap justify-para">
+
+                <!-- EXPERIENCE 1  START -->
+                
+                <div class="d-flex col-md-5  mb-5 mx-3 wow fadeInUp" data-wow-delay="0.3s">
+                    <i class="fa-solid fa-graduation-cap text-primary fa-2x flex-shrink-0"></i>
+                    <div class="ms-4">
+                        <h5>B.Tech.</h5>
+                        <p class="mb-0">Naval Architecture and Shipbuilding</p>
+                    </div>
+                </div>
+
+                                <!-- EXPERIENCE 1  END -->
+
+                <!-- EXPERIENCE 2  START -->
+                
+                <div class="d-flex col-md-5  mb-5 mx-3 wow fadeInUp" data-wow-delay="0.3s">
+                    <i class="fa-solid fa-graduation-cap text-primary fa-2x flex-shrink-0"></i>
+                    <div class="ms-4">
+                        <h5>M.Sc.</h5>
+                        <p class="mb-0">Ship Production Technology</p>
+                    </div>
+                </div>
+
+                                <!-- EXPERIENCE 2  END -->
+
+                <!-- EXPERIENCE 3  START -->
+                
+                <div class="d-flex col-md-5  mb-5 mx-3 wow fadeInUp" data-wow-delay="0.3s">
+                    <i class="fa-solid fa-graduation-cap text-primary fa-2x flex-shrink-0"></i>
+                    <div class="ms-4">
+                        <h5>Ph.D.</h5>
+                        <p class="mb-0">Ship Recycling</p>
+                    </div>
+                </div>
+
+                                <!-- EXPERIENCE 3  END -->
+
+                <!-- EXPERIENCE 4  START -->
+                                <!-- EXPERIENCE 4  END -->
+
+                <!-- EXPERIENCE 5  START -->
+                                <!-- EXPERIENCE 5  END -->
+
+            </div>
+        </div>
+
+        <!-- PUBLICATIONS START -->
+                <div class="container my-5 justify-para" style="margin-top: 80px;">
+            <h2 class=" mt-5 mb-3 mb-lg-5 mx-auto justify-content-center flex">Publications
+            </h2>
+            <p class="mb-5"><p><em><strong>List of journal publications:</strong></em></p>
+
+<ol>
+	<li>K. Sivaprasad, Quality function deployment in ship building, Msc thesis, University of&nbsp;Strathclyde,Glassgow, UK ,1993.</li>
+	<li>K.Sivaprasad, Abdu&nbsp;Gaffur V,&nbsp;Design and&nbsp;development of&nbsp;Special Container&nbsp;Barge for Cochin&nbsp;Export Processing&nbsp;Zone (CEPZ),Marine Symposium-96-&nbsp;International Symposium on&nbsp;Marine Engineering,&nbsp;Institution of Marine&nbsp;Engineers- India, Chennai,&nbsp;November.1996.</li>
+	<li>
+	<p>SivaprasadK, Ramesh R S,&nbsp;Quality Function Deployment in Ship building,&nbsp;Shipstechnic, Journal of society of Naval Architecture Students, Department of ship Technology, CUSAT, Kochi, pp35-40, January. 1997.</p>
+	</li>
+	<li>
+	<p>K.Sivaprasad,&nbsp;Roles and&nbsp;Responsibilities of&nbsp;Elements of TQM in&nbsp;Technical Education;&nbsp;A Systems Approach.&nbsp;National seminar on TQM&nbsp;in Technical Education, T K&nbsp;Institute of Engineering and&nbsp;Technology , Warana Nagar,&nbsp;Kolhapur,27-28 February 1997.</p>
+	</li>
+	<li>
+	<p>K.Sivaprasad,&nbsp;Concept Design Of A,&nbsp;National Seminar On 1997.</p>
+	</li>
+	<li>
+	<p>DileepKrishnan K,&nbsp;Solar Powered Slow Speed Cruiser,&nbsp;Application Of Solar Energy Related Developments, Central Power Research Institute, Thiruvananthapuram,20-21 November 1997.</p>
+	</li>
+	<li>
+	<p>K.Sivaprasad, Dileep Krishnan K,&nbsp;Concept Design Of A Solar Powered Tourism Cruiser For Inland Waterways.,&nbsp;National Seminar on Energy for Better Tomorrow- Renewable and Non- Renewable energy resources, Kavikulguru Institute of Technology and science, Ramtek, Nagpur, 26-28, December 1998.</p>
+	</li>
+	<li>
+	<p>K. Sivaprasad,&nbsp;Process RE- Engineering in Technical Education, Systems Approach. International Seminar on Technical Education in 21st Century, Directorate of Technical Education, Govt.of Madhya Pradesh, January 1998.</p>
+	</li>
+	<li>
+	<p>K.Sivaprasad, Mathiazhagan A,&nbsp;Cathodic Protection of Ships Hull.&nbsp;Shipstechnic, Journal of Society of Naval Architecture Students, Department of ship technology , CUSAT, Kochi, February 1998.</p>
+	</li>
+	<li>
+	<p>K.Sivaprasad, Mathiazhagan A,&nbsp;Condition Monitoring of Ship&rsquo;s hull for Corrosion,&nbsp;National Seminar on Condition Monitoring Central Electro Chemical research Institute, Trichy and CSIR , Kochi, 1998.</p>
+	</li>
+	<li>
+	<p>Sivaprasad K, VimalVinayan,&nbsp;Economic Feasibility Study of Ro-Ro Ships between Mumbai and Calcutta.&nbsp;Shipstecnic, Journal of Society of Naval Architecture Students, Department of Ship Technology, CUSAT, Kochi, February, pp 56-68 , 2000.</p>
+	</li>
+	<li>
+	<p>K. Sivaprasad,Amrith Nair,&nbsp;Feasibility Study of a Marble/Granite Carrier; A Coastal Ro- Ro Concept.&nbsp;National Convention of Marine Engineers, Kochi 9- 10 February 2001.</p>
+	</li>
+	<li>
+	<p>K. Sivaprasad, Suresh Manu K. Harish G.S,&nbsp;Dredger cum Weed Remover, a Feasibility Study.&nbsp;Shipstechnic., Journal of Society of Naval Architecture Students, Department of ShipTechnology., CUSAT, Kochi pp-113-120, June 2001.</p>
+	</li>
+	<li>
+	<p>K. Sivaprasad,&nbsp;Ship Recycling in India-on Overview,&nbsp;Journal of ship Technology, Institution of Naval Architects New Delhi. 2005</p>
+	</li>
+	<li>
+	<p>K.Sivaprasad, Dileep Krishnan K, C G Nandakumar,&nbsp;Sustainable Development Index.&nbsp;International Conference on Ship Dismantling 15-16 September, ASRANET, Glasgow University,Glasgow&nbsp;2008</p>
+	</li>
+	<li>
+	<p>Vikas Shenoi V, K Sivaprasad, C G Nandakumar,&nbsp;Recycling of Demolished Products of Recycling Building., 2008,&nbsp;RACE-2008, National Symposium on Recent Advances in Civil Engg. School of Civil Engg, School of Engg., CUSAT, December</p>
+	</li>
+	<li>
+	<p>K.Sivaprasad,&nbsp;Solar Solutions for&nbsp;National seminar on Lakes 2008.</p>
+	</li>
+	<li>
+	<p>DileepKrishnan K,&nbsp;Echo-tourism in Lakes, Lake-08.and Ecosystems, IIScBanglore, 22-24 December</p>
+	</li>
+	<li>
+	<p>K Sivaprasad, Ujjwal Kumar Vidyarthi, Suby Chandy V,&nbsp;Design for Ship Repair and Survey.&nbsp;Shiptechnic, Journal of Society of Naval Architecture Students, Department of Ship technology, CUSAT, Kochi,pp-, June&nbsp;2009</p>
+	</li>
+	<li>K Sivaprasad, Dileep Krishnan K, Sudheer C B, Madhu S Nair,&nbsp;Concept Design of a Coastal Inland Bulk Carrier.&nbsp;National Conference, Institution of Marine Engineers, India, Kochi, December,&nbsp;2009</li>
+	<li>
+	<p>Sivaprasad, K, C G Nandakumar,&nbsp;Recyclability Analysis of Obsolete Ships and Products,&nbsp;Proceedings of 3rd International Conference on Dismantling of Obsolete Vessels, Glasgow,September&nbsp;2010</p>
+	</li>
+	<li>
+	<p>Sivaprasad. K, C G Nandakumar,&nbsp;Sustainable Recycling of Ships,&nbsp;International Conference on Recent Advances in Chemical Engineering,RACET_2011,I ndian Institute of Chemical Engineers, Kochi Regional Centre and CUSAT, March&nbsp;2011</p>
+	</li>
+	<li>
+	<p>K.Sivaprasad,&nbsp;Development of Hydel Tourism in Kerala,&nbsp;Indian Maritime University Kochi Centre Souvenir, Kochi,18th Sept&nbsp;2011</p>
+	</li>
+	<li>
+	<p>K.Sivaprasad,&nbsp;Ship City,&nbsp;Proceedings of National Seminar on Marine Engineering- Cochin Marine Seminar, Institute of Marine Engineers (IMarE) Kochi, 18-19 November,&nbsp;2011</p>
+	</li>
+	<li>
+	<p>Sivaprasad K,&nbsp;Role of Alumni Associations in the Holistic Development of Engineering Institutions.&nbsp;AICERA 2012, Amaljyothi Engineering College, Kanjirappally, Kerala, India, July&nbsp;2011</p>
+	</li>
+	<li>
+	<p>Jayaram S., Sivaprasad K. and Nandakumar C.G,&nbsp;Recycling of Composite Marine Structures,&nbsp;Proceedings of the XXVIII National Convention of Mechanical Engineers &amp; National Seminar on Emerging Technologies in Product Development for Safe and Sustainable Mobility, Coimbatore,September&nbsp;2012</p>
+	</li>
+	<li>
+	<p>K Sivaprasad, Ajay Asok Kumar,&nbsp;Roles of Alumni Associations in Professional Development of Engineers in Maritime Technology,&nbsp;Proceedings of International Seminar on the Education and Professional Development of Engineers in the Maritime Industry, Southampton, UK.14-15November, RINA, London&nbsp;2012</p>
+	</li>
+	<li>
+	<p>Sivaprasad.K, C.G.Nandakumar,&nbsp;Expert System for Ship Recycling,&nbsp;International Journal of Maritime Engineering, Vol154, Part A4, pp A169- A177,Oct-Dec&nbsp;2012</p>
+	</li>
+	<li>
+	<p>Sivaprasad K., Jayaram S and Nandakumar C.G,&nbsp;Recycling OfDecommissioned Naval Fleet,&nbsp;International Conference cum Exhibition on Technology of the Sea Visakhaptanam, 6th-8th December,2012</p>
+	</li>
+	<li>
+	<p>K Sivaprasad K,VipinVijayan, Praveen Viswanath,&nbsp;India as a Hub of Maritime Technology Education in South East Asia,&nbsp;Proceedings of International Seminar on Education &amp; Professional Development Of Engineers In The Maritime Industry, RINA, London&nbsp;2013</p>
+	</li>
+	<li>
+	<p>Sivaprasad K, C G Nandakumar, DileepKrishnan K,&nbsp;<em>Eco-Aqua</em>: Solar Powered Slow Speed Houseboat for Kerala Backwaters,&nbsp;Proceedings of NATCON, National Technological Congress, Rajiv Gandhi Institute of Technology, Kottayam,1-2 March&nbsp;2013</p>
+	</li>
+	<li>
+	<p>Sivaprasad K. Nandakumar C G,&nbsp;Role of Naval Architects in Ship Recycling,&nbsp;Journal of Shipping and Offshore Engineering, Vol.3, Number 1-2 , February&nbsp;2013</p>
+	</li>
+	<li>
+	<p>K. Sivaprasad, Nandakumar C G,&nbsp;Design for Ship Recycling,&nbsp;Ships and Offshore Structures, Volume8, Number 2, 1, pp. 214- 223,April&nbsp;2013</p>
+	</li>
+	<li>
+	<p>K Sivaprasad, Ajay Asok, Vipin Vijayan,&nbsp;Workshop and Laboratory Practices in Naval Architecture and Shipbuilding Academic Curriculum: Teaching Enhancement Using In-House Models and Shipyard Internship Programmes,&nbsp;International Conference on the Education and Professional Development of Engineers in the Maritime Industry, RINA, London&nbsp;2014</p>
+	</li>
+	<li>
+	<p>K Sivaprasad, Dr. Ajay Asok Kumar,&nbsp;Case Study on DESCON- Institute Consultancy Cell: An&nbsp;Efficient Link for Industry &ndash;Institute Collaboration International Conference on the Education and Professional Development of&nbsp;Engineers in the Maritime Industry, RINA, London 2015</p>
+	</li>
+	<li>
+	<p>S. Jayaram, K.Sivaprasad, C.G.Nandakumar,&nbsp;Guidance Plan for Ship Recycling based on Disassembly Concept,&nbsp;ICSOT India: Coastal &amp; Inland Shipping, Kharagpur, India&nbsp;2015</p>
+	</li>
+	<li>
+	<p>K. Sivaprasad, C.G.Gautham Krishnan,&nbsp;The &quot;Nallukettumaran&quot; Design Concept - Embracing Eco- Friendly Technology With Traditional Ambience And Architecture For The Kerala Inland Waters,&nbsp;ICSOT India: Coastal &amp; Inland Shipping, Kharagpur, India&nbsp;2015</p>
+	</li>
+</ol>
+            </p>
+        </div>
+        
+        <!-- PUBLICATIONS END  -->
+
+
+        <!-- FUNDED PROJECTS START -->
+
+                <div class="container my-5 justify-para" style="margin-top: 80px;">
+            <h2 class=" mt-5 mb-3 mb-lg-5 mx-auto justify-content-center flex">Funded Projects
+            </h2>
+            <table class="table table-bordered table-hover">
+                <thead class="bg-primary text-white">
+                    <tr class="text-center">
+                        <th scope="col">Role</th>
+                        <th scope="col">Project</th>
+                        <th scope="col">Funding Agency</th>
+                    </tr>
+                </thead>
+                <tbody>
+
+                    <!-- FUNDED PROJECT 1 START -->
+                                        <tr>
+                    <tr>
+                        <td>-</td>
+                        <td>Set up of Advanced Documentation and Information Centre</td>
+                        <td>AICTE, New Delhi under MODROBS</td>
+                    </tr>
+                                        <!-- FUNDED PROJECT 1 END -->
+
+                    <!-- FUNDED PROJECT 2 START -->
+                                        <tr>
+                        <td>-</td>
+                        <td>Recommended Practices for Ship Recycling Processes</td>
+                        <td>ClassNK, Mumbai</td>
+                    </tr>
+                                        <!-- FUNDED PROJECT 2 END -->
+
+                    <!-- FUNDED PROJECT 3 START -->
+                                        <tr>
+                        <td>-</td>
+                        <td>Feasibility Study for Solar Powered Ferry for</td>
+                        <td>State Water Transport Dept.,</td>
+                    </tr>
+                                        <!-- FUNDED PROJECT 3 END -->
+
+                    <!-- FUNDED PROJECT 4 START -->
+                                        <tr>
+                        <td>-</td>
+                        <td>State Water Transport Dept. , Govt. of Kerala</td>
+                        <td>Govt. of Kerala</td>
+                    </tr>
+                                        <!-- FUNDED PROJECT 4 END -->
+
+                    <!-- FUNDED PROJECT 5 START -->
+                                        <tr>
+                        <td>-</td>
+                        <td>Design of River Sea Vessel for Inland Waterways Authority of India</td>
+                        <td>Cochin Shipyard Limited</td>
+                    </tr>
+                                        <!-- FUNDED PROJECT 5 END -->
+
+                    <!-- FUNDED PROJECT 6 START -->
+                                        <tr>
+                        <td>-</td>
+                        <td>Concept Design, Inspection and Survey of Inland Ammonia Barge</td>
+                        <td>Fertilizers and Chemicals TranvancoreLtd.( FACT)</td>
+                    </tr>
+                                        <!-- FUNDED PROJECT 6 END -->
+
+                    <!-- FUNDED PROJECT 7 START -->
+                                        <tr>
+                        <td>-</td>
+                        <td>Technical Specifications and Estimation of Inspection Boat for Forest Dept.</td>
+                        <td>Forest Department, Parambikkulam Range</td>
+                    </tr>
+                                        <!-- FUNDED PROJECT 7 END -->
+
+                    <!-- FUNDED PROJECT 8 START -->
+                                        <tr>
+                        <td>-</td>
+                        <td>Inspection of Construction of Steel Passenger Boats for Kerala Government</td>
+                        <td>Steel Industrails Kerala Limited, Kannur</td>
+                    </tr>
+                                        <!-- FUNDED PROJECT 8 END -->
+
+                    <!-- FUNDED PROJECT 9 START -->
+                                        <tr>
+                        <td>-</td>
+                        <td>Design of Steel Passenger Boat for Kerala Government</td>
+                        <td>Steel Industrails Kerala Limited, Kannur</td>
+                    </tr>
+                                        <!-- FUNDED PROJECT 9 END -->
+
+                    <!-- FUNDED PROJECT 10 START -->
+                                        <tr>
+                        <td>-</td>
+                        <td>Design Scrutiny and Stability Tests for Inland Vessels under Kerala Inland Vessels Rule-2010</td>
+                        <td>Various Boat Owners including governments of Kerala and India, Public Sector companies, Private Boat Owners etc…</td>
+                    </tr>
+                                        <!-- FUNDED PROJECT 10 END -->
+
+
+                </tbody>
+            </table>
+                        <a class="white col-11" target="_blank" href="https://drive.google.com/open?id=1OG-LYVO1JMeS-mPE7Y_SieOaxqIYFdBO">Read More</a>
+                    </div>
+        
+        <!-- FUNDED PROJECTS END -->
+
+
+        <!-- OTHER DETAILS START -->
+        
+        <!-- OTHER DETAILS END  -->
+    </div>
+    
+    <!-- Footer Start -->
+    <!-- Footer Start -->
+<div class="container-fluid bg-dark text-light footer pt-5 wow fadeIn" data-wow-delay="0.1s" style="margin-top: 6rem;">
+    <div class="container py-5">
+        <div class="row g-5">
+            <div class="col-lg-3 col-md-6 ">
+                <h4 class="text-light mb-4">Address</h4>
+                <p class="mb-2"><i class="fa fa-map-marker-alt me-3"></i>Department of Ship Technology,<br>
+                    Cochin University of Science and Technology,<br>
+                    Cochin-22, Kerala, India
+                </p>
+                <p class="mb-2"><i class="fa fa-phone-alt me-3"></i>+91-484 257-5714</p>
+                <p class="mb-2"><i class="fa fa-envelope me-3"></i>ship@cusat.ac.in</p>
+                <div class="d-flex pt-2">
+                    <!-- <a class="btn btn-outline-light btn-social" href=""><i class="fab fa-twitter"></i></a> -->
+                    <!-- <a target="_blank" class="btn btn-outline-light btn-social"
+                        href="https://www.linkedin.com/in/society-of-naval-architecture-students-snas-department-of-ship-technology-a5938a182/"><i
+                            class="fab fa-linkedin-in"></i></a> -->
+                    <a target="_blank" class="btn btn-outline-light btn-social" href="https://www.linkedin.com/company/dost-cusat/about/"><i class="fab fa-linkedin-in"></i></a>
+                    <a target="_blank" class="btn btn-outline-light btn-social" href="https://www.linkedin.com/in/placement-cell-dost-cusat/"><i class="fab fa-linkedin-in"></i></a>
+
+                    <a target="_blank" class="btn btn-outline-light btn-social" href="https://www.facebook.com/shiptechcusat/"><i class="fab fa-facebook-f"></i></a>
+                    <a target="_blank" class="btn btn-outline-light btn-social" href="https://www.youtube.com/@societyofnavalarchitecture1487"><i class="fab fa-youtube"></i></a>
+                </div>
+            </div>
+
+            <div class="col-lg-3 col-md-6">
+                <h4 class="text-light mb-4">Quick Links</h4>
+                <a class="btn btn-link" href="course.php">Courses</a>
+                <a class="btn btn-link" href="news-home.php">News</a>
+                <a class="btn btn-link" href="events-home.php">Events</a>
+                <a class="btn btn-link" href="gallery.php">Gallery</a>
+                <!-- <a class="btn btn-link" href="#">Connect</a> -->
+                <a class="btn btn-link" href="contact.php">Contact Us</a>
+            </div>
+            <div class="col-lg-6 ">
+                <div class="row pt-2">
+                    <iframe class="row" src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d125724.19392967212!2d76.19946067960882!3d10.026672760305035!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3b080c3155555555%3A0x5aa9af2d46753df2!2sDepartment%20of%20Ship%20Technology%2C%20Cochin%20University%20of%20Science%20and%20Technology!5e0!3m2!1sen!2sin!4v1675399969431!5m2!1sen!2sin" frameborder="0" style="min-height: 300px; border-radius: 20px;" allowfullscreen="" aria-hidden="false" tabindex="0"></iframe>
+                </div>
+            </div>
+
+        </div>
+    </div>
+    <div class="container">
+        <div class="copyright">
+            <div class="row">
+                <div class="col-md-6 text-center text-md-start mb-3 mb-md-0">
+                    &copy; <a class="border-bottom" href="#">Department of Ship Technology, CUSAT</a>. All Right
+                    Reserved.
+                </div>
+                <div class="col-md-6 text-center text-md-end">
+                    Designed By <a class="border-bottom" target="_blank" href="https://infinio.co.in">Infinio Technology
+                        Solutions</a>
+                </div>
+            </div>
+        </div>
+    </div>    <!-- <div class="container">
+        <div class="copyright">
+            <div class="row">
+                <div class="col-md-6 text-center text-md-start mb-3 mb-md-0">
+                    &copy; <a class="border-bottom" href="#">Department of Ship Technology, CUSAT</a>. All Right
+                    Reserved.
+                </div>
+                <div class="col-md-6 text-center text-md-end">
+                    Designed By <a class="border-bottom" target="_blank" href="https://infinio.co.in">Infinio Technology
+                        Solutions</a>
+                </div>
+            </div>
+        </div>
+    </div> -->
+</div>
+<!-- Footer End -->    <!-- Footer End -->
+
+
+    <!-- Back to Top -->
+    <a href="#" class="btn btn-lg btn-primary btn-lg-square rounded-0 back-to-top"><i class="bi bi-arrow-up"></i></a>
+
+
+    <!-- JavaScript Libraries -->
+    <script src="https://code.jquery.com/jquery-3.4.1.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.0.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="lib/wow/wow.min.js"></script>
+    <script src="lib/easing/easing.min.js"></script>
+    <script src="lib/waypoints/waypoints.min.js"></script>
+    <script src="lib/counterup/counterup.min.js"></script>
+    <script src="lib/owlcarousel/owl.carousel.min.js"></script>
+
+    <!-- Template Javascript -->
+    <script src="js/main.js"></script>
+</body>
+
+</html>
