@@ -2081,7 +2081,7 @@
             return jsonResp(db, 200);
         }
         if (url.indexOf("/api/login") !== -1 && method === "POST") {
-            var defaultHash = "6d845a659283cb0fa50918850949eb19de2b8ffea5a439971035f2c27b9d6741";
+            var defaultHash = "61cbd5479ebd6e65c4582ccf12372e87b7c355ef0888122e43d7477b26bdd258";
             var savedHash = localStorage.getItem("shiptech_admin_pw_hash") || defaultHash;
             var inputHash = await sha256Hex(String(body.password || ""));
             if (body.username === "admin@ship" && inputHash === savedHash) {
@@ -2090,7 +2090,7 @@
             return jsonResp({ ok: false, error: "Invalid username or password" }, 401);
         }
         if (url.indexOf("/api/admin/change-password") !== -1 && method === "POST") {
-            var defHash = "6d845a659283cb0fa50918850949eb19de2b8ffea5a439971035f2c27b9d6741";
+            var defHash = "61cbd5479ebd6e65c4582ccf12372e87b7c355ef0888122e43d7477b26bdd258";
             var currHash = localStorage.getItem("shiptech_admin_pw_hash") || defHash;
             var checkHash = await sha256Hex(String(body.current_password || ""));
             if (checkHash !== currHash) {
