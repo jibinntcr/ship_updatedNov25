@@ -2,7 +2,7 @@
 Options -Indexes
 
 # Block access to hidden files, SQLite database, Python scripts, and config files
-<FilesMatch "(^\.|\.(db|db-wal|db-shm|sql|py|ini|yaml|yml)$)">
+<FilesMatch "(^\.|\.(db|db-wal|db-shm|sql|py|ini|yaml|yml)$|sessions\.json$)">
     <IfModule mod_authz_core.c>
         Require all denied
     </IfModule>
@@ -16,6 +16,8 @@ Options -Indexes
     RewriteEngine On
     RewriteRule ^database/ - [F,L]
     RewriteRule ^partials/ - [F,L]
+    # Route all /api/* requests to standalone PHP backend (api.php) on Apache/CUSAT server
+    RewriteRule ^api/(.*)$ api.php?_route=/api/$1 [QSA,L]
 </IfModule>
 
 <IfModule mod_headers.c>
