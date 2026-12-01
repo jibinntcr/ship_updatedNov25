@@ -224,10 +224,11 @@ class ShiptechServerHandler(http.server.SimpleHTTPRequestHandler):
         self.send_json_bytes(json.dumps(data).encode("utf-8"), status=status)
 
     def is_admin_authenticated(self):
-        auth_header = self.headers.get("Authorization", "")
-        token = ""
-        if auth_header.startswith("Bearer "):
-            token = auth_header[7:].strip()
+        token = (self.headers.get("X-Admin-Token") or "").strip()
+        if not token:
+            auth_header = self.headers.get("Authorization", "")
+            if auth_header.startswith("Bearer "):
+                token = auth_header[7:].strip()
         if not token:
             return False
         now = time.time()
@@ -614,6 +615,30 @@ class ShiptechServerHandler(http.server.SimpleHTTPRequestHandler):
             with open(out_path, "wb") as f:
                 f.write(raw_bytes)
             self.send_json({"ok": True, "path": f"{rel_dir}/{safe_name}", "size_kb": round(len(raw_bytes) / 1024.0, 1)})
+            return
+
+        if path == "/api/admin/delete":
+            try:
+                body = self.read_json(max_bytes=4096)
+            except Exception:
+                self.send_json({"ok": False, "error": "Invalid delete payload"}, status=400)
+                return
+            table = str(body.get("table", ""))
+            try:
+                rec_id = int(body.get("id", 0))
+            except (TypeError, ValueError):
+                rec_id = 0
+            if table not in ALLOWED_TABLES or rec_id <= 0:
+                self.send_json({"ok": False, "error": "Invalid table or record ID"}, status=400)
+                return
+            conn = get_db()
+            try:
+                cur = conn.execute(f"DELETE FROM {table} WHERE id = ?", (rec_id,))
+                conn.commit()
+                invalidate_cache()
+                self.send_json({"ok": True, "deleted": cur.rowcount})
+            finally:
+                conn.close()
             return
 
         m = re.match(r"^/api/admin/([a-z_]+)$", path)

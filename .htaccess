@@ -14,6 +14,9 @@ Options -Indexes
 
 <IfModule mod_rewrite.c>
     RewriteEngine On
+    # Preserve Authorization header for PHP-FPM / CGI environments
+    RewriteCond %{HTTP:Authorization} .
+    RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]
     RewriteRule ^database/ - [F,L]
     RewriteRule ^partials/ - [F,L]
     # Route all /api/* requests to standalone PHP backend (api.php) on Apache/CUSAT server

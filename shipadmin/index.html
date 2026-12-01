@@ -1837,10 +1837,10 @@
         if (!Array.isArray(db.phd_awarded) || db.phd_awarded.length === 0) {
             db.phd_awarded = JSON.parse(JSON.stringify(SEED_DATA.phd_awarded || []));
         }
-        if (!Array.isArray(db.phd_students) || db.phd_students.length === 0) {
+        if (!Array.isArray(db.phd_students)) {
             db.phd_students = JSON.parse(JSON.stringify(SEED_DATA.phd_students || []));
         }
-        if (!Array.isArray(db.mous) || db.mous.length === 0) {
+        if (!Array.isArray(db.mous)) {
             db.mous = JSON.parse(JSON.stringify(SEED_DATA.mous || []));
         } else {
             db.mous = db.mous.map(function(m) {
@@ -1852,7 +1852,7 @@
             });
         }
         ["syllabi", "approvals", "recognitions", "banners", "news_items", "placement_stats", "conference_presentations", "cesst_personnel", "cesst_projects", "cesst_events"].forEach(function(k) {
-            if (!Array.isArray(db[k]) || db[k].length === 0) {
+            if (!Array.isArray(db[k])) {
                 db[k] = JSON.parse(JSON.stringify(SEED_DATA[k] || []));
             }
         });
@@ -1950,8 +1950,9 @@
         init = Object.assign({}, init || {});
         var headers = Object.assign({}, init.headers || {});
         var tok = sessionStorage.getItem("shipadmin_token");
-        if (tok && url.indexOf("/api/") !== -1 && !headers["Authorization"]) {
-            headers["Authorization"] = "Bearer " + tok;
+        if (tok && url.indexOf("/api/") !== -1) {
+            if (!headers["Authorization"]) headers["Authorization"] = "Bearer " + tok;
+            if (!headers["X-Admin-Token"]) headers["X-Admin-Token"] = tok;
         }
         init.headers = headers;
 
@@ -1970,12 +1971,19 @@
                 sessionStorage.removeItem("shipadmin_token");
                 localStorage.removeItem("shipadmin_token");
                 if (typeof checkAuth === "function") checkAuth();
+                return resp;
             }
-            if (!resp.ok && resp.status !== 401 && resp.status !== 429 && resp.status !== 400 && url.indexOf("/api/") !== -1) {
+            var ct = (resp.headers && resp.headers.get("Content-Type")) || "";
+            // If real server returned a JSON response (even 400/401/429/500), return it directly without faking success
+            if (ct.indexOf("application/json") !== -1) {
+                return resp;
+            }
+            if (!resp.ok && url.indexOf("/api/") !== -1) {
                 // Try direct api.php?_route=... in case Apache mod_rewrite is disabled on the server
                 var phpFallbackUrl = location.pathname.replace(/\/shipadmin(?:\/.*)?$/, "") + "/api.php?_route=" + encodeURIComponent(url);
                 return origFetch.call(window, phpFallbackUrl, init).then(function(phpResp) {
-                    if (phpResp && (phpResp.ok || phpResp.status === 401 || phpResp.status === 400)) {
+                    var phpCt = (phpResp && phpResp.headers && phpResp.headers.get("Content-Type")) || "";
+                    if (phpResp && (phpResp.ok || phpCt.indexOf("application/json") !== -1)) {
                         return phpResp;
                     }
                     return handleVirtualApi(url, method, init);
@@ -2126,6 +2134,16 @@
         }
         if (url.indexOf("/api/admin/upload") !== -1 && method === "POST") {
             return jsonResp({ ok: true, path: body.data || "img/cusat.jpg", size_kb: 120 }, 200);
+        }
+        if (url.indexOf("/api/admin/delete") !== -1 && method === "POST") {
+            var dTbl = String(body.table || "");
+            var dId = parseInt(body.id, 10);
+            if (dTbl && dId > 0) {
+                db[dTbl] = (db[dTbl] || []).filter(function(r){ return Number(r.id) !== dId; });
+                saveStore(db);
+                return jsonResp({ ok: true }, 200);
+            }
+            return jsonResp({ ok: false, error: "Invalid table or ID" }, 400);
         }
         var delMatch = url.match(/\/api\/admin\/([a-z_]+)\/(\d+)/);
         if (delMatch && method === "DELETE") {
@@ -2620,9 +2638,10 @@ document.getElementById('global-search').addEventListener('input', function (e) 
 });
 
 function loadAllData() {
-    fetch('/api/admin/all')
+    fetch('/api/admin/all?_t=' + Date.now(), { cache: 'no-store' })
         .then(function (r) { return r.json(); })
         .then(function (data) {
+            if (!data || data.ok === false) return;
             dbData = data;
             var totalRecords = 0;
             ['faculty', 'technical_staff', 'research_guides', 'phd_awarded', 'phd_students', 'mous', 'syllabi', 'approvals', 'recognitions', 'banners', 'news_items', 'placement_stats', 'conference_presentations', 'cesst_personnel', 'cesst_projects', 'cesst_events', 'courses', 'events', 'gallery', 'announcements', 'testimonials', 'placement_brochures', 'placement_coordinators', 'inquiries'].forEach(function (k) {
@@ -3235,20 +3254,38 @@ document.getElementById('crud-form').addEventListener('submit', function (e) {
         body: JSON.stringify(payload)
     })
     .then(function (r) { return r.json(); })
-    .then(function () {
-        if (crudModalInstance) crudModalInstance.hide();
-        showToast(schema.singular + ' saved and published to the website!');
-        loadAllData();
+    .then(function (res) {
+        if (res && res.ok) {
+            if (crudModalInstance) crudModalInstance.hide();
+            showToast(schema.singular + ' saved and published to the website!');
+            loadAllData();
+        } else {
+            alert((res && res.error) || 'Failed to save item. Please check server permissions.');
+        }
+    })
+    .catch(function (err) {
+        alert('Error saving item: ' + err.message);
     });
 });
 
 function deleteRecord(table, id) {
     if (!confirm('Are you sure you want to delete this item from the website?')) return;
-    fetch('/api/admin/' + table + '/' + id, { method: 'DELETE' })
+    fetch('/api/admin/delete', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ table: table, id: id })
+    })
         .then(function (r) { return r.json(); })
-        .then(function () {
-            showToast('Item removed from the website.');
-            loadAllData();
+        .then(function (res) {
+            if (res && res.ok) {
+                showToast('Item removed from the website.');
+                loadAllData();
+            } else {
+                alert((res && res.error) || 'Failed to delete item. Please check server permissions.');
+            }
+        })
+        .catch(function (err) {
+            alert('Error deleting item: ' + err.message);
         });
 }
 
@@ -3265,9 +3302,16 @@ document.getElementById('settings-form').addEventListener('submit', function (e)
         body: JSON.stringify(payload)
     })
     .then(function (r) { return r.json(); })
-    .then(function () {
-        showToast('HOD message & contact details saved and published!');
-        loadAllData();
+    .then(function (res) {
+        if (res && res.ok) {
+            showToast('HOD message & contact details saved and published!');
+            loadAllData();
+        } else {
+            alert((res && res.error) || 'Failed to save settings.');
+        }
+    })
+    .catch(function (err) {
+        alert('Error saving settings: ' + err.message);
     });
 });
 

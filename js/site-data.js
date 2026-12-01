@@ -40,10 +40,10 @@
         if (!Array.isArray(db.phd_awarded) || db.phd_awarded.length === 0) {
             db.phd_awarded = JSON.parse(JSON.stringify(SEED_DATA.phd_awarded || []));
         }
-        if (!Array.isArray(db.phd_students) || db.phd_students.length === 0) {
+        if (!Array.isArray(db.phd_students)) {
             db.phd_students = JSON.parse(JSON.stringify(SEED_DATA.phd_students || []));
         }
-        if (!Array.isArray(db.mous) || db.mous.length === 0) {
+        if (!Array.isArray(db.mous)) {
             db.mous = JSON.parse(JSON.stringify(SEED_DATA.mous || []));
         } else {
             db.mous = db.mous.map(function(m) {
@@ -55,7 +55,7 @@
             });
         }
         ["syllabi", "approvals", "recognitions", "banners", "news_items", "placement_stats", "conference_presentations", "cesst_personnel", "cesst_projects", "cesst_events"].forEach(function(k) {
-            if (!Array.isArray(db[k]) || db[k].length === 0) {
+            if (!Array.isArray(db[k])) {
                 db[k] = JSON.parse(JSON.stringify(SEED_DATA[k] || []));
             }
         });
@@ -313,6 +313,16 @@
         }
         if (url.indexOf("/api/admin/upload") !== -1 && method === "POST") {
             return jsonResp({ ok: true, path: body.data || "img/cusat.jpg", size_kb: 120 }, 200);
+        }
+        if (url.indexOf("/api/admin/delete") !== -1 && method === "POST") {
+            var dTbl = String(body.table || "");
+            var dId = parseInt(body.id, 10);
+            if (dTbl && dId > 0) {
+                db[dTbl] = (db[dTbl] || []).filter(function(r){ return Number(r.id) !== dId; });
+                saveStore(db);
+                return jsonResp({ ok: true }, 200);
+            }
+            return jsonResp({ ok: false, error: "Invalid table or ID" }, 400);
         }
         var delMatch = url.match(/\/api\/admin\/([a-z_]+)\/(\d+)/);
         if (delMatch && method === "DELETE") {
@@ -1339,7 +1349,7 @@
         };
 
         // Conference and Paper Presentation Grids (B.Tech, M.Tech & Ph.D. on academics.php and phd.php)
-        if (Array.isArray(data.conference_presentations) && data.conference_presentations.length > 0) {
+        if (Array.isArray(data.conference_presentations)) {
             var renderConfCards = function (items, badgeLabel) {
                 if (!items || items.length === 0) {
                     return '<div class="col-12"><div class="p-4 text-center text-muted small rounded-3" style="background:#f8fafc; border:1px dashed #cbd5e1;">No conference or paper presentations added yet for ' + esc(badgeLabel) + '.</div></div>';
@@ -1860,14 +1870,29 @@
         }
     }, true);
 
-    // Render synchronously if preloaded inline by server.py, otherwise fetch
+    // Render immediately with preloaded/seed data for instant first paint
     if (window.__SHIPTECH_DATA__) {
         applySiteData(window.__SHIPTECH_DATA__);
-    } else {
-        fetch('/api/public-data')
+    }
+    // Always fetch fresh live database data from server API (api.php on CUSAT Apache/PHP or server.py)
+    // so edits and deletions made in shipadmin appear immediately on the live website for all visitors
+    var isPureStaticHost = (
+        typeof location !== 'undefined' && (
+            location.hostname.indexOf('github.io') !== -1 ||
+            location.hostname.indexOf('vercel.app') !== -1 ||
+            location.protocol === 'file:'
+        )
+    );
+    if (!isPureStaticHost) {
+        fetch('/api/public-data?_t=' + Date.now(), { cache: 'no-store' })
             .then(function (r) { return r.json(); })
-            .then(applySiteData)
-            .catch(function (err) { console.error('Error loading site data:', err); });
+            .then(function (liveData) {
+                if (liveData && liveData.settings) {
+                    window.__SHIPTECH_DATA__ = liveData;
+                    applySiteData(liveData);
+                }
+            })
+            .catch(function (err) { console.error('Error loading live site data:', err); });
     }
 
     // Instant link prefetching on hover for internal pages
