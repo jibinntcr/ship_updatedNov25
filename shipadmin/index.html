@@ -1930,7 +1930,43 @@
         return JSON.parse(JSON.stringify(SEED_DATA));
     }
     function saveStore(db) {
-        try { localStorage.setItem("shiptech_cloud_db_v4", JSON.stringify(db)); } catch (e) {}
+        try {
+            localStorage.setItem("shiptech_cloud_db_v4", JSON.stringify(db));
+            return true;
+        } catch (e) {
+            return false;
+        }
+    }
+    function compressImageForLocalDemo(dataUrl) {
+        return new Promise(function(resolve) {
+            if (!dataUrl || typeof dataUrl !== "string" || dataUrl.indexOf("data:image/") !== 0 || dataUrl.length < 180000) {
+                resolve(dataUrl || "img/cusat.jpg");
+                return;
+            }
+            var img = new Image();
+            img.onload = function() {
+                try {
+                    var maxDim = 900;
+                    var w = img.naturalWidth || img.width;
+                    var h = img.naturalHeight || img.height;
+                    if (w > maxDim || h > maxDim) {
+                        var scale = Math.min(maxDim / w, maxDim / h);
+                        w = Math.max(1, Math.round(w * scale));
+                        h = Math.max(1, Math.round(h * scale));
+                    }
+                    var canvas = document.createElement("canvas");
+                    canvas.width = w;
+                    canvas.height = h;
+                    var ctx = canvas.getContext("2d");
+                    ctx.drawImage(img, 0, 0, w, h);
+                    resolve(canvas.toDataURL("image/jpeg", 0.72));
+                } catch (e) {
+                    resolve(dataUrl);
+                }
+            };
+            img.onerror = function() { resolve(dataUrl); };
+            img.src = dataUrl;
+        });
     }
     try {
         var customRaw = localStorage.getItem("shiptech_cloud_db_v4");
@@ -2133,7 +2169,8 @@
             return jsonResp({ ok: true }, 200);
         }
         if (url.indexOf("/api/admin/upload") !== -1 && method === "POST") {
-            return jsonResp({ ok: true, path: body.data || "img/cusat.jpg", size_kb: 120 }, 200);
+            var compressedPath = await compressImageForLocalDemo(body.data || "img/cusat.jpg");
+            return jsonResp({ ok: true, path: compressedPath, size_kb: Math.round((compressedPath.length * 0.75) / 1024) }, 200);
         }
         if (url.indexOf("/api/admin/delete") !== -1 && method === "POST") {
             var dTbl = String(body.table || "");
@@ -2172,9 +2209,15 @@
                     var newSlug = String(body.name || "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
                     body.profile_url = newSlug ? ("faculty-details.php?name=" + newSlug) : ("faculty-details.php?id=" + nextId);
                 }
-                db[t].push(body);
+                if (t === "gallery") {
+                    db[t].unshift(body);
+                } else {
+                    db[t].push(body);
+                }
             }
-            saveStore(db);
+            if (!saveStore(db)) {
+                return jsonResp({ ok: false, error: "Browser demo storage limit reached (~5 MB). Please delete unused test items or upload fewer/smaller photos." }, 413);
+            }
             return jsonResp({ ok: true, id: body.id }, 200);
         }
         return jsonResp({ ok: true }, 200);

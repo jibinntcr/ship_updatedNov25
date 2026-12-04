@@ -3099,8 +3099,21 @@ section {
 
             function classifyAlbum(title, rawCategory) {
                 var t = (title || '').toLowerCase();
-                if (t.indexOf('department video') !== -1 || (rawCategory && rawCategory.toLowerCase() === 'video')) {
+                var c = (rawCategory || '').trim().toLowerCase();
+                if (t.indexOf('department video') !== -1 || c === 'video') {
                     return { key: 'video', label: 'Documentary Video' };
+                }
+                if (c.indexOf('naval') !== -1 || c.indexOf('visit') !== -1) {
+                    return { key: 'naval', label: 'Naval & VIP Visit' };
+                }
+                if (c.indexOf('academic') !== -1 || c.indexOf('batch') !== -1) {
+                    return { key: 'academic', label: 'Batch & Academic' };
+                }
+                if (c.indexOf('alumni') !== -1 || c.indexOf('jubilee') !== -1) {
+                    return { key: 'alumni', label: 'Alumni & Jubilee' };
+                }
+                if (c.indexOf('lab') !== -1 || c.indexOf('award') !== -1) {
+                    return { key: 'campus', label: rawCategory };
                 }
                 if (
                     t.indexOf('captain') !== -1 ||
@@ -3137,7 +3150,7 @@ section {
                 ) {
                     return { key: 'alumni', label: 'Alumni & Jubilee' };
                 }
-                return { key: 'campus', label: 'Awards & Campus' };
+                return { key: 'campus', label: rawCategory && c !== 'campus' ? rawCategory : 'Awards & Campus' };
             }
 
             function buildUnifiedAlbums(sqliteGallery) {
