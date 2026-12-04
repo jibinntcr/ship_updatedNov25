@@ -3,6 +3,8 @@
 __pycache__
 *.pyc
 *.py
+*.php
+partials/
 database/
 server.py
 Dockerfile
