@@ -304,12 +304,6 @@
         color: #ffffff !important;
     }
 
-    .footer-mini-pill.admin-pill {
-        background: linear-gradient(90deg, rgba(2, 132, 199, 0.28) 0%, rgba(56, 189, 248, 0.14) 100%);
-        border-color: rgba(56, 189, 248, 0.4);
-        color: #7dd3fc !important;
-    }
-
     /* Column 3: Edge-to-Edge Full-Fill Map Showcase (Zero Wasted Space!) */
     .footer-map-column {
         display: flex;
@@ -429,9 +423,6 @@
             flex-direction: column;
             align-items: stretch;
             gap: 8px;
-        }
-        .footer-mini-pill.admin-pill {
-            justify-content: center;
         }
     }
 </style>
@@ -580,5 +571,5 @@
         </div>
     </div>
 </footer>
-<script src="js/site-data.js?v=7"></script>
+<script src="js/site-data.js?v=8"></script>
 <!-- Footer End -->

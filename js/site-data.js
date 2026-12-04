@@ -2231,6 +2231,9 @@
         }
 
         if (openBtn) openBtn.addEventListener('click', openSearchModal);
+        document.querySelectorAll('[data-open-site-search]').forEach(function (btn) {
+            if (btn !== openBtn) btn.addEventListener('click', openSearchModal);
+        });
         if (closeBtn) closeBtn.addEventListener('click', closeSearchModal);
         modal.addEventListener('click', function (e) {
             if (e.target === modal) closeSearchModal();

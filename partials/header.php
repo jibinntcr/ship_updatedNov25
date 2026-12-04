@@ -939,7 +939,7 @@ section {
         padding: 10px 16px !important;
     }
     .navbar-brand {
-        max-width: calc(100vw - 88px);
+        max-width: calc(100vw - 134px);
         margin-right: 0 !important;
     }
     .navbar .navbar-brand img {
@@ -1228,6 +1228,64 @@ section {
     .nav-search-kbd {
         display: none;
     }
+    .shiptech-search-backdrop {
+        padding: 12px 10px 16px;
+    }
+    .shiptech-search-dialog {
+        border-radius: 18px;
+        max-height: calc(100dvh - 28px);
+    }
+    .shiptech-search-header {
+        padding: 12px 14px;
+        gap: 8px;
+    }
+    .shiptech-search-input-wrap {
+        padding: 7px 11px;
+    }
+    .shiptech-search-input-wrap input {
+        font-size: 16px; /* Prevents iOS Safari auto-zoom on focus */
+    }
+    .shiptech-search-filters {
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+        padding: 10px 14px;
+        scrollbar-width: none;
+    }
+    .shiptech-search-filters::-webkit-scrollbar {
+        display: none;
+    }
+    .shiptech-search-chip {
+        flex-shrink: 0;
+        padding: 5px 12px;
+    }
+    .shiptech-search-results {
+        padding: 10px 12px 14px;
+    }
+    .shiptech-search-footer {
+        padding: 8px 14px;
+        font-size: 11px;
+    }
+}
+.mobile-nav-search-btn {
+    width: 40px;
+    height: 38px;
+    border-radius: 10px;
+    border: 1px solid rgba(2, 132, 199, 0.32);
+    background: #f0f9ff;
+    color: #0369a1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 15px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+.mobile-nav-search-btn:hover,
+.mobile-nav-search-btn:active {
+    background: #0284c7;
+    color: #ffffff;
+    border-color: #0284c7;
 }
 
 .shiptech-search-backdrop {
@@ -1390,9 +1448,9 @@ section {
                     <a id="header-phone" class="text-white text-decoration-none" href="tel:+914842575714">0484-2575714</a>
                 </span>
             </div>
-            <div class="col-auto d-flex justify-content-end align-items-center">
+            <div class="col-auto d-flex justify-content-center justify-content-lg-end align-items-center">
                 <div class="social-media">
-                    <div class="mb-0 d-flex align-items-center flex-wrap gap-2 gap-md-3" style="font-size: 13px; font-weight: 600;">
+                    <div class="mb-0 d-flex align-items-center justify-content-center flex-wrap gap-2 gap-md-3" style="font-size: 13px; font-weight: 600;">
                         <a class="text-white text-decoration-none d-inline-flex align-items-center gap-1" href="https://www.cusat.ac.in/" target="_blank">
                             <i class="fa fa-university text-info" style="font-size: 11px;"></i> CUSAT Website
                         </a>
@@ -1400,7 +1458,7 @@ section {
                         <a class="text-white text-decoration-none d-inline-flex align-items-center gap-1" style="background: rgba(56, 189, 248, 0.16); border: 1px solid rgba(56, 189, 248, 0.35); padding: 3px 12px; border-radius: 999px;" href="https://admissions.cusat.ac.in/" target="_blank">
                             <i class="fa fa-graduation-cap text-info" style="font-size: 11px;"></i> Admissions
                         </a>
-                        <button type="button" id="open-site-search-btn" class="nav-search-trigger" aria-label="Search ShipTech website">
+                        <button type="button" id="open-site-search-btn" data-open-site-search="1" class="nav-search-trigger" aria-label="Search ShipTech website">
                             <i class="fa fa-search text-info" style="font-size: 11px;"></i>
                             <span>Search</span>
                             <span class="nav-search-kbd">⌘K</span>
@@ -1419,9 +1477,14 @@ section {
     <a href="index.php" class="navbar-brand d-flex align-items-center">
         <img class="img-fluid me-3 m-0" src="img/logo.png" alt="Department of Ship Technology, CUSAT">
     </a>
-    <button type="button" class="navbar-toggler" data-bs-toggle="collapse" data-bs-target="#navbarCollapse">
-        <span class="navbar-toggler-icon"></span>
-    </button>
+    <div class="d-flex align-items-center gap-2 d-lg-none">
+        <button type="button" data-open-site-search="1" class="mobile-nav-search-btn" aria-label="Search ShipTech website">
+            <i class="fa fa-search"></i>
+        </button>
+        <button type="button" class="navbar-toggler" data-bs-toggle="collapse" data-bs-target="#navbarCollapse">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+    </div>
     <div class="collapse navbar-collapse" id="navbarCollapse">
         <div class="navbar-nav mx-auto bg-new-nav pe-4 py-3 py-lg-0 fac-img-curv" style="background: linear-gradient(135deg, #09152f 0%, #150754 55%, #0b2954 100%); box-shadow: 0 12px 28px -8px rgba(15, 23, 62, 0.45); border: 1px solid rgba(56, 189, 248, 0.25);">
             <div class="nav-item dropdown">
