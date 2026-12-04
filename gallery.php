@@ -1189,18 +1189,47 @@
                         if (!g || !g.title) return;
                         if (g.title.toLowerCase().indexOf('department video') !== -1) return;
                         var key = g.title.trim().toLowerCase();
-                        var matchedPhotos = baseByTitle[key] || (g.image ? baseByCover[g.image.trim()] : null);
-                        var photos = matchedPhotos ? matchedPhotos.slice() : (g.image ? [g.image] : []);
+                        var dbPhotosRaw = [];
+                        try {
+                            if (Array.isArray(g.photos)) {
+                                dbPhotosRaw = g.photos;
+                            } else if (typeof g.photos === 'string' && g.photos.trim()) {
+                                var parsedP = JSON.parse(g.photos);
+                                if (Array.isArray(parsedP)) dbPhotosRaw = parsedP;
+                            }
+                        } catch (e) {}
+
+                        var photos = [];
+                        var photoCaptions = [];
+                        if (dbPhotosRaw.length > 0) {
+                            dbPhotosRaw.forEach(function (item) {
+                                if (typeof item === 'string' && item.trim()) {
+                                    photos.push(item.trim());
+                                    photoCaptions.push('');
+                                } else if (item && item.url) {
+                                    photos.push(String(item.url).trim());
+                                    photoCaptions.push(String(item.caption || '').trim());
+                                }
+                            });
+                        } else {
+                            var matchedPhotos = baseByTitle[key] || (g.image ? baseByCover[g.image.trim()] : null);
+                            photos = matchedPhotos ? matchedPhotos.slice() : (g.image ? [g.image] : []);
+                            photoCaptions = photos.map(function () { return ''; });
+                        }
                         if (g.image && photos.indexOf(g.image) === -1) {
                             photos.unshift(g.image);
+                            photoCaptions.unshift('');
                         }
                         var catInfo = classifyAlbum(g.title, g.category);
                         merged.push({
                             title: g.title,
+                            event_date: g.event_date || '',
+                            caption: g.caption || '',
                             cover: g.image || photos[0],
                             photos: photos,
+                            photoCaptions: photoCaptions,
                             catKey: catInfo.key,
-                            catLabel: catInfo.label
+                            catLabel: g.category && g.category !== 'Campus' && g.category !== 'Events' ? g.category : catInfo.label
                         });
                     });
                 } else {
@@ -1251,7 +1280,11 @@
                 var q = searchQuery.trim().toLowerCase();
                 filteredAlbums = allAlbums.filter(function (a) {
                     var matchesCat = (activeFilter === 'all') || (a.catKey === activeFilter);
-                    var matchesQuery = !q || a.title.toLowerCase().indexOf(q) !== -1 || a.catLabel.toLowerCase().indexOf(q) !== -1;
+                    var matchesQuery = !q ||
+                        a.title.toLowerCase().indexOf(q) !== -1 ||
+                        a.catLabel.toLowerCase().indexOf(q) !== -1 ||
+                        String(a.caption || '').toLowerCase().indexOf(q) !== -1 ||
+                        String(a.event_date || '').toLowerCase().indexOf(q) !== -1;
                     return matchesCat && matchesQuery;
                 });
 
@@ -1301,7 +1334,9 @@
                         '        </div>' +
                         '      </div>' +
                         '      <div class="gallery-card-body">' +
+                        (album.event_date ? '        <div class="mb-2"><span class="badge rounded-pill" style="background:#f0f9ff; color:#0369a1; border:1px solid #bae6fd; font-size:11px; font-weight:700;"><i class="fa-regular fa-calendar me-1"></i>' + esc(album.event_date) + '</span></div>' : '') +
                         '        <h3 class="gallery-card-title">' + esc(album.title) + '</h3>' +
+                        (album.caption ? '        <p class="small text-muted mb-3" style="font-size:12.8px; line-height:1.5; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden;">' + esc(album.caption) + '</p>' : '') +
                         '        <div class="gallery-card-footer">' +
                         '          <span class="small fw-bold" style="color: #0284c7; font-size: 12px;"><i class="fa-solid fa-camera-retro me-1"></i> ' + countLabel + '</span>' +
                         '          <span class="gallery-open-btn"><span>Open Album</span> <i class="fa-solid fa-arrow-up-right-from-square" style="font-size: 10px;"></i></span>' +
@@ -1346,11 +1381,21 @@
                 if (currentPhotoIdx >= photos.length) currentPhotoIdx = 0;
 
                 var activePhotoUrl = photos[currentPhotoIdx];
+                var activePhotoCaption = (album.photoCaptions && album.photoCaptions[currentPhotoIdx]) ? album.photoCaptions[currentPhotoIdx] : (album.caption || '');
                 lbMainImg.src = activePhotoUrl;
                 lbMainImg.alt = album.title + ' - Photo ' + (currentPhotoIdx + 1);
-                lbTitle.textContent = album.title;
+                lbTitle.textContent = album.title + (album.event_date ? (' • ' + album.event_date) : '');
                 lbCounter.textContent = 'Photo ' + (currentPhotoIdx + 1) + ' of ' + photos.length + '  •  Album ' + (currentAlbumIdx + 1) + '/' + filteredAlbums.length;
                 lbDownload.href = activePhotoUrl;
+                var lbCapEl = document.getElementById('lb-photo-caption');
+                if (!lbCapEl) {
+                    lbCapEl = document.createElement('div');
+                    lbCapEl.id = 'lb-photo-caption';
+                    lbCapEl.style.cssText = 'color:#e2e8f0; font-size:13.5px; text-align:center; max-width:780px; line-height:1.5;';
+                    lbFilmstrip.parentNode.insertBefore(lbCapEl, lbFilmstrip);
+                }
+                lbCapEl.textContent = activePhotoCaption;
+                lbCapEl.style.display = activePhotoCaption ? 'block' : 'none';
 
                 lbFilmstrip.innerHTML = photos.map(function (url, pIdx) {
                     return (

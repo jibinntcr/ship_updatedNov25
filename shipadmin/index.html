@@ -2300,13 +2300,16 @@ var schemas = {
         ]
     },
     gallery: {
-        title: 'Campus & Laboratory Photo Gallery',
-        subtitle: 'Upload and manage photos of campus, laboratories, and student events shown on the Gallery page',
-        singular: 'Gallery Photo',
+        title: 'Event & Campus Multi-Photo Gallery Albums',
+        subtitle: 'Create event albums with multiple photos, event date, category, cover image, and individual photo captions',
+        singular: 'Gallery Event Album',
         fields: [
-            { name: 'title', label: 'Photo Caption / Short Title (e.g. Ship Model Testing Tank)', type: 'text', required: true, col: 8 },
-            { name: 'category', label: 'Category (Type: Campus, Labs, or Events)', type: 'text', default: 'Campus', col: 4 },
-            { name: 'image', label: 'Photo File (Click "Upload Photo" button on the right ->)', type: 'image', default: 'gallery_data/images/02_DSC_8646.JPG', required: true, col: 12 }
+            { name: 'title', label: 'Event / Programme Name (e.g. Graduation Ceremony 2026)', type: 'text', required: true, col: 6 },
+            { name: 'event_date', label: 'Event Date', type: 'date', col: 3 },
+            { name: 'category', label: 'Category', type: 'select', options: ['Events', 'Naval & Visits', 'Batch & Academic', 'Alumni & Jubilee', 'Awards & Campus', 'Labs', 'Video'], default: 'Events', required: true, col: 3 },
+            { name: 'caption', label: 'Event Description / Overall Caption (Optional)', type: 'textarea', col: 12 },
+            { name: 'image', label: 'Cover Photo (Auto-filled from 1st uploaded photo below, or upload separately)', type: 'image', default: 'gallery_data/images/02_DSC_8646.JPG', required: true, col: 12 },
+            { name: 'photos', label: 'Event Album Photos (Upload Multiple Photos at Once + Add Captions)', type: 'multi_image', default: '[]', col: 12 }
         ]
     },
     announcements: {
@@ -2895,19 +2898,23 @@ function renderCurrentTab() {
                 '</td></tr>';
         }).join('');
     } else if (currentTab === 'gallery') {
-        document.getElementById('list-thead').innerHTML = '<tr><th>Photo</th><th>Caption / Title</th><th>Category</th><th>File Name</th><th class="text-end">Edit / Delete</th></tr>';
+        document.getElementById('list-thead').innerHTML = '<tr><th>Cover &amp; Photos</th><th>Event / Programme Name &amp; Caption</th><th>Event Date</th><th>Category</th><th class="text-end">Edit / Delete</th></tr>';
         document.getElementById('list-tbody').innerHTML = rows.map(function (r) {
-            var displayPath = /^data:/i.test(r.image || '') ? 'Uploaded Photo' : (r.image || '');
+            var photoList = [];
+            try {
+                var parsed = typeof r.photos === 'string' ? JSON.parse(r.photos || '[]') : (Array.isArray(r.photos) ? r.photos : []);
+                if (Array.isArray(parsed)) photoList = parsed;
+            } catch (e) {}
+            var photoCount = photoList.length > 0 ? photoList.length : (r.image ? 1 : 0);
             return '<tr>' +
-                '<td data-label="Photo"><img class="gallery-thumb" src="' + esc(resolveAssetUrl(r.image, '')) + '"></td>' +
-                '<td data-label="Caption / Title"><div class="fw-bold text-dark">' + esc(r.title) + '</div></td>' +
-                '<td data-label="Category"><span class="badge-soft-info">' + esc(r.category) + '</span></td>' +
-                '<td data-label="File Name"><code class="small">' + esc(displayPath) + '</code></td>' +
+                '<td data-label="Cover"><div class="d-flex align-items-center gap-2"><img class="gallery-thumb" src="' + esc(resolveAssetUrl(r.image, '')) + '"><span class="badge bg-dark text-info mono-font" style="font-size:11px;"><i class="fa fa-images me-1"></i>' + photoCount + '</span></div></td>' +
+                '<td data-label="Event Name"><div class="fw-bold text-dark">' + esc(r.title) + '</div>' + (r.caption ? '<div class="small text-muted mt-1" style="max-width:340px;">' + esc(r.caption) + '</div>' : '') + '</td>' +
+                '<td data-label="Event Date"><span class="badge-soft-secondary mono-font">' + esc(r.event_date || '-') + '</span></td>' +
+                '<td data-label="Category"><span class="badge-soft-info">' + esc(r.category || 'Events') + '</span></td>' +
                 '<td data-label="Edit / Delete" class="text-end">' +
                 '  <div>' +
-                (currentTab === 'faculty' ? '<a class="action-btn me-1 text-decoration-none" title="View Detailed Faculty Profile Page" href="../' + ((r.profile_url && r.profile_url.indexOf('http') === -1 && r.profile_url.indexOf('id=') === -1) ? (location.hostname.indexOf('github.io') !== -1 ? r.profile_url.replace(/\.php\b/, '.html') : r.profile_url) : ((location.hostname.indexOf('github.io') !== -1 ? 'faculty-details.html' : 'faculty-details.php') + '?name=' + encodeURIComponent(String(r.name || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '')))) + '" target="_blank"><i class="fa fa-id-card"></i></a>' : '') +
-                '  <button class="action-btn me-1" title="Edit" onclick="openModal(' + r.id + ')"><i class="fa fa-pen"></i></button>' +
-                '  <button class="action-btn delete" title="Delete" onclick="deleteRecord(\'' + currentTab + '\', ' + r.id + ')"><i class="fa fa-trash-alt"></i></button></div>' +
+                '  <button class="action-btn me-1" title="Edit Album & Photos" onclick="openModal(' + r.id + ')"><i class="fa fa-pen"></i></button>' +
+                '  <button class="action-btn delete" title="Delete Album" onclick="deleteRecord(\'' + currentTab + '\', ' + r.id + ')"><i class="fa fa-trash-alt"></i></button></div>' +
                 '</td></tr>';
         }).join('');
     } else if (currentTab === 'announcements') {
@@ -3180,6 +3187,31 @@ function openModal(id) {
                 '<input type="text" class="form-control mono-font small" id="' + inputId + '" name="' + f.name + '" value="' + esc(val) + '" ' + (f.required ? 'required' : '') + '>' +
                 '<label class="btn btn-outline-primary mb-0 fw-semibold"><i class="fa fa-cloud-upload-alt me-1"></i>Upload Photo <input type="file" hidden accept="image/*" onchange="uploadFileToInput(this, \'' + inputId + '\')"></label>' +
                 '</div>';
+        } else if (f.type === 'multi_image') {
+            var multiId = 'field-multi-' + f.name;
+            var initialPhotos = [];
+            try {
+                var parsedP = typeof val === 'string' ? JSON.parse(val || '[]') : (Array.isArray(val) ? val : []);
+                if (Array.isArray(parsedP)) {
+                    initialPhotos = parsedP.map(function (item) {
+                        if (typeof item === 'string') return { url: item, caption: '' };
+                        return { url: item.url || '', caption: item.caption || '' };
+                    }).filter(function (x) { return !!x.url; });
+                }
+            } catch (e) {}
+            window.__multiPhotoState__ = window.__multiPhotoState__ || {};
+            window.__multiPhotoState__[multiId] = initialPhotos;
+            inputHtml = '<div class="border rounded-3 p-3 bg-light">' +
+                '<input type="hidden" id="' + multiId + '" name="' + f.name + '" value="' + esc(JSON.stringify(initialPhotos)) + '">' +
+                '<div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">' +
+                '  <div>' +
+                '    <div class="fw-bold text-dark small"><i class="fa fa-images text-primary me-1"></i>Multi-Photo Event Album Manager</div>' +
+                '    <div class="text-muted" style="font-size:11.5px;">Select multiple photos at once from your computer or phone. You can add a caption to each photo or set any photo as the Cover.</div>' +
+                '  </div>' +
+                '  <label class="btn btn-brand btn-sm mb-0"><i class="fa fa-cloud-upload-alt me-1"></i>Add Multiple Photos <input type="file" hidden multiple accept="image/*" onchange="uploadMultiPhotosToAlbum(this, \'' + multiId + '\')"></label>' +
+                '</div>' +
+                '<div id="' + multiId + '-grid" class="row g-2"></div>' +
+                '</div>';
         } else if (f.type === 'pdf') {
             var pdfInputId = 'field-pdf-' + f.name;
             inputHtml = '<div class="input-group">' +
@@ -3197,10 +3229,114 @@ function openModal(id) {
     }).join('');
 
     document.getElementById('modal-fields').innerHTML = fieldsHtml;
+    if (window.__multiPhotoState__) {
+        Object.keys(window.__multiPhotoState__).forEach(function (mid) {
+            if (document.getElementById(mid + '-grid')) {
+                renderMultiPhotoGrid(mid);
+            }
+        });
+    }
     if (!crudModalInstance) {
         crudModalInstance = new bootstrap.Modal(document.getElementById('crudModal'));
     }
     crudModalInstance.show();
+}
+
+function renderMultiPhotoGrid(multiId) {
+    var list = (window.__multiPhotoState__ && window.__multiPhotoState__[multiId]) || [];
+    var hiddenEl = document.getElementById(multiId);
+    if (hiddenEl) hiddenEl.value = JSON.stringify(list);
+    var grid = document.getElementById(multiId + '-grid');
+    if (!grid) return;
+    if (list.length === 0) {
+        grid.innerHTML = '<div class="col-12 text-center py-3 text-muted small border border-dashed rounded-3 bg-white">No extra album photos added yet. Click <b>Add Multiple Photos</b> above to upload 1 or more photos for this event.</div>';
+        return;
+    }
+    var coverInput = document.getElementById('field-img-image');
+    var currentCover = coverInput ? coverInput.value : '';
+    grid.innerHTML = list.map(function (item, idx) {
+        var isCover = currentCover && currentCover === item.url;
+        return '<div class="col-6 col-md-4">' +
+            '<div class="bg-white border rounded-3 p-2 h-100 d-flex flex-column justify-content-between shadow-sm">' +
+            '  <div class="position-relative mb-2">' +
+            '    <img src="' + esc(resolveAssetUrl(item.url, '')) + '" style="width:100%; height:95px; object-fit:cover; border-radius:8px;">' +
+            (isCover ? '<span class="badge bg-primary position-absolute top-0 start-0 m-1" style="font-size:9.5px;">COVER</span>' : '') +
+            '    <button type="button" class="btn btn-danger btn-sm position-absolute top-0 end-0 m-1 py-0 px-1" title="Remove photo" onclick="removeAlbumPhoto(\'' + multiId + '\', ' + idx + ')"><i class="fa fa-times" style="font-size:10px;"></i></button>' +
+            '  </div>' +
+            '  <input type="text" class="form-control form-control-sm mb-1" style="font-size:11.5px;" placeholder="Photo caption (optional)" value="' + esc(item.caption || '') + '" oninput="updateAlbumPhotoCaption(\'' + multiId + '\', ' + idx + ', this.value)">' +
+            '  <button type="button" class="btn btn-outline-primary btn-sm py-0" style="font-size:10.5px;" onclick="setAlbumCoverPhoto(\'' + multiId + '\', ' + idx + ')"><i class="fa fa-star me-1"></i>' + (isCover ? 'Selected Cover' : 'Set as Cover') + '</button>' +
+            '</div></div>';
+    }).join('');
+}
+
+function updateAlbumPhotoCaption(multiId, idx, caption) {
+    var list = (window.__multiPhotoState__ && window.__multiPhotoState__[multiId]) || [];
+    if (list[idx]) {
+        list[idx].caption = caption;
+        var hiddenEl = document.getElementById(multiId);
+        if (hiddenEl) hiddenEl.value = JSON.stringify(list);
+    }
+}
+
+function setAlbumCoverPhoto(multiId, idx) {
+    var list = (window.__multiPhotoState__ && window.__multiPhotoState__[multiId]) || [];
+    if (list[idx] && list[idx].url) {
+        var coverInput = document.getElementById('field-img-image');
+        if (coverInput) coverInput.value = list[idx].url;
+        renderMultiPhotoGrid(multiId);
+        showToast('Cover photo updated!');
+    }
+}
+
+function removeAlbumPhoto(multiId, idx) {
+    var list = (window.__multiPhotoState__ && window.__multiPhotoState__[multiId]) || [];
+    list.splice(idx, 1);
+    renderMultiPhotoGrid(multiId);
+}
+
+function uploadMultiPhotosToAlbum(fileInput, multiId) {
+    var files = Array.from(fileInput.files || []);
+    if (files.length === 0) return;
+    window.__multiPhotoState__ = window.__multiPhotoState__ || {};
+    window.__multiPhotoState__[multiId] = window.__multiPhotoState__[multiId] || [];
+    var uploadedCount = 0;
+    showToast('Uploading ' + files.length + ' photo(s)...');
+
+    files.forEach(function (file) {
+        if (file.size > 25 * 1024 * 1024) {
+            alert(file.name + ' exceeds 25 MB limit and was skipped.');
+            return;
+        }
+        var reader = new FileReader();
+        reader.onload = function (e) {
+            fetch('/api/admin/upload', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    filename: file.name,
+                    tab: 'gallery',
+                    data: e.target.result
+                })
+            })
+            .then(function (r) { return r.json(); })
+            .then(function (res) {
+                if (res && res.path) {
+                    window.__multiPhotoState__[multiId].push({ url: res.path, caption: '' });
+                    var coverInput = document.getElementById('field-img-image');
+                    if (coverInput && (!coverInput.value || coverInput.value === 'gallery_data/images/02_DSC_8646.JPG')) {
+                        coverInput.value = res.path;
+                    }
+                    uploadedCount++;
+                    renderMultiPhotoGrid(multiId);
+                    showToast('Uploaded ' + uploadedCount + ' of ' + files.length + ' photo(s)!');
+                } else if (res && res.error) {
+                    alert(res.error);
+                }
+            });
+        };
+        reader.readAsDataURL(file);
+    });
+    fileInput.value = '';
 }
 
 function uploadFileToInput(fileInput, targetInputId) {

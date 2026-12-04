@@ -76,7 +76,10 @@ CREATE TABLE IF NOT EXISTS gallery (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     title TEXT NOT NULL,
     category TEXT DEFAULT 'Campus',
+    event_date TEXT DEFAULT '',
+    caption TEXT DEFAULT '',
     image TEXT NOT NULL,
+    photos TEXT DEFAULT '[]',
     created_at DATETIME DEFAULT CURRENT_TIMESTAMP
 );
 

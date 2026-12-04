@@ -40,7 +40,7 @@ $ALLOWED_TABLES = [
     'cesst_events' => ['title', 'event_date', 'image', 'sort_order'],
     'courses' => ['title', 'description', 'duration', 'image', 'link', 'sort_order'],
     'events' => ['title', 'event_date', 'description', 'image', 'link'],
-    'gallery' => ['title', 'category', 'image'],
+    'gallery' => ['title', 'category', 'event_date', 'caption', 'image', 'photos'],
     'announcements' => ['title', 'link', 'is_active'],
     'testimonials' => ['name', 'role', 'content', 'image'],
     'placement_brochures' => ['title', 'file_path', 'image', 'sort_order'],
@@ -63,6 +63,22 @@ function get_db($db_path) {
     $pdo->setAttribute(PDO::ATTR_DEFAULT_FETCH_MODE, PDO::FETCH_ASSOC);
     @$pdo->exec('PRAGMA busy_timeout = 5000;');
     @$pdo->exec('PRAGMA foreign_keys = ON;');
+    // Auto-migrate gallery multi-photo album columns if missing on older DBs
+    try {
+        $g_cols = [];
+        foreach ($pdo->query('PRAGMA table_info(gallery)')->fetchAll() as $col_row) {
+            $g_cols[$col_row['name']] = true;
+        }
+        if (!isset($g_cols['event_date'])) {
+            @$pdo->exec("ALTER TABLE gallery ADD COLUMN event_date TEXT DEFAULT ''");
+        }
+        if (!isset($g_cols['caption'])) {
+            @$pdo->exec("ALTER TABLE gallery ADD COLUMN caption TEXT DEFAULT ''");
+        }
+        if (!isset($g_cols['photos'])) {
+            @$pdo->exec("ALTER TABLE gallery ADD COLUMN photos TEXT DEFAULT '[]'");
+        }
+    } catch (Throwable $ignore) {}
     return $pdo;
 }
 

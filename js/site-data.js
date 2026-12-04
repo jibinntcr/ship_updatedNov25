@@ -1972,4 +1972,290 @@
                 });
         });
     }
+
+    // =========================================================================
+    // EXECUTIVE SITE-WIDE SEARCH ENGINE (100% Client-Side, XSS-Safe, Instant)
+    // =========================================================================
+    (function initSiteWideSearch() {
+        var openBtn = document.getElementById('open-site-search-btn');
+        var modal = document.getElementById('shiptech-search-modal');
+        var closeBtn = document.getElementById('close-site-search-btn');
+        var inputEl = document.getElementById('shiptech-search-input');
+        var resultsEl = document.getElementById('shiptech-search-results');
+        var statusEl = document.getElementById('shiptech-search-status');
+        var filtersEl = document.getElementById('shiptech-search-filters');
+        if (!modal || !inputEl || !resultsEl) return;
+
+        var activeCat = 'all';
+
+        function buildSearchIndex() {
+            var d = window.__SHIPTECH_DATA__ || {};
+            var items = [
+                { cat: 'Pages', icon: 'fa-home', title: 'Home — Department of Ship Technology, CUSAT', sub: 'Overview, vision, mission, HOD message, latest news & testimonials', url: normHref('index.php') },
+                { cat: 'Pages', icon: 'fa-graduation-cap', title: 'Academics & Courses (B.Tech, M.Tech, Ph.D.)', sub: 'Naval Architecture & Ship Building (NA&SB), CASAD, Syllabi & Conference Presentations', url: normHref('academics.php') },
+                { cat: 'Pages', icon: 'fa-user-tie', title: 'Faculty Directory', sub: 'Professors, Associate Professors, Assistant Professors & Adjunct Faculty', url: normHref('faculty.php') },
+                { cat: 'Pages', icon: 'fa-user-cog', title: 'Technical & Laboratory Staff', sub: 'Technical Officers, Lab Instructors & Support Staff', url: normHref('technical-staff.php') },
+                { cat: 'Pages', icon: 'fa-leaf', title: 'CESST — Centre of Excellence in Sustainable Shipbuilding Technology', sub: 'CUSAT–CSL CSR Centre of Excellence: Personnel, Sponsored Projects, Student Projects & Events', url: normHref('cesst.php') },
+                { cat: 'Pages', icon: 'fa-briefcase', title: 'Placement Cell & Brochures', sub: '100% Placement Record, Recruiters, Placement Coordinators & Official Brochures', url: normHref('placement.php') },
+                { cat: 'Pages', icon: 'fa-certificate', title: 'Approvals & Affiliations (AICTE & NBA)', sub: 'AICTE Extension of Approval (EoA), NBA Accreditation & Mandatory Disclosures', url: normHref('Approvals-and-Affiliations.php') },
+                { cat: 'Pages', icon: 'fa-microscope', title: 'Ph.D. Programme & Research Guides', sub: 'Doctoral research areas, CHASE Lab & approved supervisors', url: normHref('phd.php') },
+                { cat: 'Pages', icon: 'fa-user-graduate', title: 'Current Ph.D. Students', sub: 'Ongoing doctoral research scholars and thesis topics', url: normHref('Current-PhD-students.php') },
+                { cat: 'Pages', icon: 'fa-award', title: 'Ph.D. Awarded Scholars', sub: 'Completed doctoral theses and graduates', url: normHref('PhD-awarded.php') },
+                { cat: 'Pages', icon: 'fa-handshake', title: 'Memorandums of Understanding (MoU)', sub: 'Industry & International University Collaborations (CSL, SMTU, ClassNK)', url: normHref('mou.php') },
+                { cat: 'Pages', icon: 'fa-images', title: 'Photo & Video Gallery', sub: 'Event albums, naval visits, convocation ceremonies & campus archive', url: normHref('gallery.php') },
+                { cat: 'Pages', icon: 'fa-calendar-alt', title: 'Events, Workshops & Faculty Recognitions', sub: 'Achievements, national symposia, workshops & honours', url: normHref('events.php') },
+                { cat: 'Pages', icon: 'fa-newspaper', title: 'Department News & Media Clippings', sub: 'Latest announcements and press coverage', url: normHref('news.php') },
+                { cat: 'Pages', icon: 'fa-book', title: 'Department Facilities & CHASE Lab', sub: 'Towing tank, hydrodynamics, structural labs & library', url: normHref('department-library.php') },
+                { cat: 'Pages', icon: 'fa-university', title: 'University Library', sub: 'CUSAT Central Library resources', url: normHref('university-library.php') },
+                { cat: 'Pages', icon: 'fa-envelope', title: 'Contact Us', sub: 'Address, phone, email & campus location map', url: normHref('contact.php') }
+            ];
+
+            (d.faculty || []).forEach(function (f) {
+                var slug = String(f.name || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+                var href = f.profile_url && f.profile_url.indexOf('http') !== 0 ? normHref(f.profile_url) : normHref('faculty-details.php?name=' + slug);
+                items.push({
+                    cat: 'Faculty',
+                    icon: 'fa-user-tie',
+                    title: f.name || '',
+                    sub: (f.designation || '') + (f.specialization ? ' • ' + f.specialization : ''),
+                    extra: [f.email, f.interests, f.bio].join(' '),
+                    url: href
+                });
+            });
+            (d.technical_staff || []).forEach(function (st) {
+                items.push({
+                    cat: 'Faculty',
+                    icon: 'fa-user-cog',
+                    title: st.name || '',
+                    sub: (st.designation || 'Technical Staff') + (st.email ? ' • ' + st.email : ''),
+                    url: normHref('technical-staff.php')
+                });
+            });
+            (d.courses || []).forEach(function (c) {
+                items.push({
+                    cat: 'Academics',
+                    icon: 'fa-graduation-cap',
+                    title: c.title || '',
+                    sub: (c.duration ? c.duration + ' • ' : '') + String(c.description || '').slice(0, 120),
+                    url: normHref(c.link || 'academics.php')
+                });
+            });
+            (d.syllabi || []).forEach(function (sy) {
+                items.push({
+                    cat: 'Academics',
+                    icon: 'fa-file-pdf',
+                    title: (sy.programme ? sy.programme + ' — ' : '') + (sy.title || ''),
+                    sub: 'Official Course Regulation & Syllabus PDF',
+                    url: normHref(sy.file_url || 'academics.php'),
+                    external: /^https?:/i.test(sy.file_url || '') || /\.pdf$/i.test(sy.file_url || '')
+                });
+            });
+            (d.conference_presentations || []).forEach(function (cp) {
+                items.push({
+                    cat: 'Academics',
+                    icon: 'fa-chalkboard-teacher',
+                    title: cp.title || '',
+                    sub: (cp.programme || 'Course') + ' Conference & Paper Presentation',
+                    url: normHref('academics.php')
+                });
+            });
+            (d.research_guides || []).forEach(function (rg) {
+                items.push({
+                    cat: 'Research',
+                    icon: 'fa-microscope',
+                    title: rg.name || '',
+                    sub: (rg.designation || 'Research Guide') + ' • ' + String(rg.research_areas || '').slice(0, 110),
+                    url: normHref('phd.php')
+                });
+            });
+            (d.phd_awarded || []).forEach(function (pa) {
+                items.push({
+                    cat: 'Research',
+                    icon: 'fa-award',
+                    title: (pa.name || '') + (pa.year_of_award ? ' (' + pa.year_of_award + ')' : ''),
+                    sub: 'Ph.D. Awarded • ' + String(pa.thesis_title || '').slice(0, 110) + (pa.supervisor ? ' | Guide: ' + pa.supervisor : ''),
+                    url: normHref('PhD-awarded.php')
+                });
+            });
+            (d.phd_students || []).forEach(function (ps) {
+                items.push({
+                    cat: 'Research',
+                    icon: 'fa-user-graduate',
+                    title: (ps.name || '') + (ps.year_of_registration ? ' (' + ps.year_of_registration + ')' : ''),
+                    sub: 'Current Ph.D. Scholar • ' + String(ps.thesis_title || '').slice(0, 110) + (ps.supervisor ? ' | Guide: ' + ps.supervisor : ''),
+                    url: normHref('Current-PhD-students.php')
+                });
+            });
+            (d.mous || []).forEach(function (m) {
+                items.push({
+                    cat: 'Research',
+                    icon: 'fa-handshake',
+                    title: m.title || '',
+                    sub: 'MoU' + (m.year ? ' (' + m.year + ')' : '') + (m.description ? ' • ' + String(m.description).slice(0, 100) : ''),
+                    url: normHref('mou.php')
+                });
+            });
+            (d.approvals || []).forEach(function (a) {
+                items.push({
+                    cat: 'Research',
+                    icon: 'fa-certificate',
+                    title: a.title || '',
+                    sub: (a.year_badge ? a.year_badge + ' • ' : '') + String(a.description || 'AICTE / NBA Official Approval'),
+                    url: normHref('Approvals-and-Affiliations.php')
+                });
+            });
+            (d.events || []).forEach(function (ev) {
+                items.push({
+                    cat: 'News & Events',
+                    icon: 'fa-calendar-check',
+                    title: ev.title || '',
+                    sub: (ev.event_date ? ev.event_date + ' • ' : '') + String(ev.description || '').slice(0, 110),
+                    url: normHref('events.php')
+                });
+            });
+            (d.news_items || []).forEach(function (n) {
+                items.push({
+                    cat: 'News & Events',
+                    icon: 'fa-newspaper',
+                    title: n.title || '',
+                    sub: (n.news_date ? n.news_date + ' • ' : '') + String(n.summary || 'Department News'),
+                    url: normHref('news.php')
+                });
+            });
+            (d.announcements || []).forEach(function (an) {
+                items.push({
+                    cat: 'News & Events',
+                    icon: 'fa-bullhorn',
+                    title: an.title || '',
+                    sub: 'Latest Department Announcement',
+                    url: normHref(an.link && an.link !== '#' ? an.link : 'events.php'),
+                    external: /^https?:/i.test(an.link || '')
+                });
+            });
+            (d.gallery || []).forEach(function (g) {
+                items.push({
+                    cat: 'Gallery & CESST',
+                    icon: 'fa-images',
+                    title: g.title || '',
+                    sub: 'Gallery Album' + (g.event_date ? ' • ' + g.event_date : '') + (g.category ? ' • ' + g.category : '') + (g.caption ? ' — ' + String(g.caption).slice(0, 90) : ''),
+                    url: normHref('gallery.php')
+                });
+            });
+            (d.cesst_projects || []).forEach(function (cp) {
+                items.push({
+                    cat: 'Gallery & CESST',
+                    icon: 'fa-leaf',
+                    title: cp.title || '',
+                    sub: 'CESST ' + (cp.project_type || 'Project') + ' • ' + String(cp.details || '').slice(0, 100),
+                    url: normHref('cesst.php')
+                });
+            });
+            (d.cesst_personnel || []).forEach(function (cp) {
+                items.push({
+                    cat: 'Gallery & CESST',
+                    icon: 'fa-id-badge',
+                    title: cp.name || '',
+                    sub: 'CESST Personnel • ' + (cp.designation || ''),
+                    url: normHref('cesst.php')
+                });
+            });
+            (d.placement_brochures || []).forEach(function (b) {
+                items.push({
+                    cat: 'Pages',
+                    icon: 'fa-file-pdf',
+                    title: b.title || '',
+                    sub: 'Official Placement Brochure PDF',
+                    url: normHref(b.file_path || 'placement.php'),
+                    external: /\.pdf$/i.test(b.file_path || '')
+                });
+            });
+            return items;
+        }
+
+        function renderSearchResults() {
+            var rawQ = String(inputEl.value || '').slice(0, 100).trim().toLowerCase();
+            var index = buildSearchIndex();
+            var terms = rawQ ? rawQ.split(/\s+/).filter(Boolean) : [];
+
+            var matches = index.filter(function (item) {
+                if (activeCat !== 'all' && item.cat !== activeCat) return false;
+                if (terms.length === 0) return item.cat === 'Pages' || activeCat !== 'all';
+                var haystack = (item.title + ' ' + item.sub + ' ' + (item.extra || '') + ' ' + item.cat).toLowerCase();
+                return terms.every(function (t) { return haystack.indexOf(t) !== -1; });
+            });
+
+            var shown = matches.slice(0, 24);
+            if (statusEl) {
+                statusEl.textContent = rawQ
+                    ? ('Found ' + matches.length + ' result' + (matches.length === 1 ? '' : 's') + ' for "' + rawQ + '"')
+                    : ('Quick Links & Popular Pages (' + shown.length + ' items)');
+            }
+
+            if (shown.length === 0) {
+                resultsEl.innerHTML =
+                    '<div class="text-center py-4 text-muted">' +
+                    '  <i class="fa fa-search fa-2x mb-2 opacity-50"></i>' +
+                    '  <div class="fw-bold text-dark">No matching results found</div>' +
+                    '  <div class="small">Try searching for a faculty name, B.Tech, M.Tech, Ph.D., CESST, Placement, or Gallery.</div>' +
+                    '</div>';
+                return;
+            }
+
+            resultsEl.innerHTML = shown.map(function (it) {
+                var targetAttr = it.external ? ' target="_blank" rel="noopener noreferrer"' : '';
+                return (
+                    '<a class="shiptech-search-item" href="' + esc(it.url) + '"' + targetAttr + '>' +
+                    '  <span class="shiptech-search-icon"><i class="fa ' + esc(it.icon) + '"></i></span>' +
+                    '  <div class="flex-grow-1 min-w-0">' +
+                    '    <div class="d-flex align-items-center justify-content-between gap-2">' +
+                    '      <span class="fw-bold text-dark" style="font-size:14px;">' + esc(it.title) + '</span>' +
+                    '      <span class="badge rounded-pill" style="background:#e0f2fe; color:#0369a1; font-size:10px; flex-shrink:0;">' + esc(it.cat) + '</span>' +
+                    '    </div>' +
+                    '    <div class="small text-muted mt-1" style="font-size:12.5px; line-height:1.45;">' + esc(it.sub) + '</div>' +
+                    '  </div>' +
+                    '</a>'
+                );
+            }).join('');
+        }
+
+        function openSearchModal() {
+            modal.classList.add('is-open');
+            document.body.style.overflow = 'hidden';
+            renderSearchResults();
+            setTimeout(function () { inputEl.focus(); }, 40);
+        }
+
+        function closeSearchModal() {
+            modal.classList.remove('is-open');
+            document.body.style.overflow = '';
+        }
+
+        if (openBtn) openBtn.addEventListener('click', openSearchModal);
+        if (closeBtn) closeBtn.addEventListener('click', closeSearchModal);
+        modal.addEventListener('click', function (e) {
+            if (e.target === modal) closeSearchModal();
+        });
+        inputEl.addEventListener('input', renderSearchResults);
+
+        if (filtersEl) {
+            filtersEl.addEventListener('click', function (e) {
+                var chip = e.target.closest('.shiptech-search-chip');
+                if (!chip) return;
+                filtersEl.querySelectorAll('.shiptech-search-chip').forEach(function (c) { c.classList.remove('active'); });
+                chip.classList.add('active');
+                activeCat = chip.getAttribute('data-search-cat') || 'all';
+                renderSearchResults();
+            });
+        }
+
+        document.addEventListener('keydown', function (e) {
+            if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+                e.preventDefault();
+                if (modal.classList.contains('is-open')) closeSearchModal();
+                else openSearchModal();
+            } else if (e.key === 'Escape' && modal.classList.contains('is-open')) {
+                closeSearchModal();
+            }
+        });
+    })();
 })();

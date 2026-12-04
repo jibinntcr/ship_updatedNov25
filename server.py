@@ -40,7 +40,7 @@ ALLOWED_TABLES = {
     "cesst_events": ["title", "event_date", "image", "sort_order"],
     "courses": ["title", "description", "duration", "image", "link", "sort_order"],
     "events": ["title", "event_date", "description", "image", "link"],
-    "gallery": ["title", "category", "image"],
+    "gallery": ["title", "category", "event_date", "caption", "image", "photos"],
     "announcements": ["title", "link", "is_active"],
     "testimonials": ["name", "role", "content", "image"],
     "placement_brochures": ["title", "file_path", "image", "sort_order"],
@@ -108,6 +108,26 @@ def get_db():
     conn.execute("PRAGMA temp_store = MEMORY;")
     conn.execute("PRAGMA cache_size = -20000;")
     return conn
+
+
+def ensure_gallery_columns():
+    conn = get_db()
+    try:
+        cols = {r["name"] for r in conn.execute("PRAGMA table_info(gallery)").fetchall()}
+        changed = False
+        if "event_date" not in cols:
+            conn.execute("ALTER TABLE gallery ADD COLUMN event_date TEXT DEFAULT ''")
+            changed = True
+        if "caption" not in cols:
+            conn.execute("ALTER TABLE gallery ADD COLUMN caption TEXT DEFAULT ''")
+            changed = True
+        if "photos" not in cols:
+            conn.execute("ALTER TABLE gallery ADD COLUMN photos TEXT DEFAULT '[]'")
+            changed = True
+        if changed:
+            conn.commit()
+    finally:
+        conn.close()
 
 
 def fetch_table(conn, query, params=()):
@@ -708,6 +728,7 @@ if __name__ == "__main__":
     if not os.path.isfile(DB_PATH):
         from database.init_db import init_db
         init_db()
+    ensure_gallery_columns()
     # Warm up cache on startup
     get_public_data_payload()
     port = int(os.environ.get("PORT", 8000))

@@ -1179,6 +1179,206 @@ section {
         font-size: 0.85rem;
     }
 }
+
+/* ==========================================================================
+   8. EXECUTIVE SITE-WIDE SEARCH TRIGGER & MODAL OVERLAY
+   ========================================================================== */
+.nav-search-trigger {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin-left: 12px;
+    padding: 7px 14px;
+    border-radius: 999px;
+    background: rgba(56, 189, 248, 0.16);
+    border: 1px solid rgba(56, 189, 248, 0.42);
+    color: #ffffff;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.22s ease;
+    align-self: center;
+    white-space: nowrap;
+}
+.nav-search-trigger:hover {
+    background: #38bdf8;
+    color: #041028;
+    border-color: #38bdf8;
+    transform: translateY(-1px);
+    box-shadow: 0 6px 18px rgba(56, 189, 248, 0.38);
+}
+.nav-search-kbd {
+    font-size: 10px;
+    font-weight: 800;
+    padding: 2px 6px;
+    border-radius: 6px;
+    background: rgba(255, 255, 255, 0.14);
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    color: #bae6fd;
+    font-family: monospace;
+}
+.nav-search-trigger:hover .nav-search-kbd {
+    background: rgba(4, 16, 40, 0.15);
+    color: #041028;
+    border-color: rgba(4, 16, 40, 0.25);
+}
+@media (max-width: 991.98px) {
+    .nav-search-trigger {
+        margin: 10px 0 4px 0;
+        width: 100%;
+        justify-content: center;
+        padding: 10px 16px;
+    }
+    .nav-search-kbd {
+        display: none;
+    }
+}
+
+.shiptech-search-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(4, 11, 29, 0.72);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    z-index: 100000;
+    display: none;
+    align-items: flex-start;
+    justify-content: center;
+    padding: 64px 16px 24px;
+}
+.shiptech-search-backdrop.is-open {
+    display: flex;
+}
+.shiptech-search-dialog {
+    width: 100%;
+    max-width: 720px;
+    background: #ffffff;
+    border-radius: 22px;
+    border: 1px solid rgba(56, 189, 248, 0.35);
+    box-shadow: 0 32px 70px -16px rgba(4, 11, 29, 0.65);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    max-height: calc(100vh - 96px);
+}
+.shiptech-search-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 16px 20px;
+    background: linear-gradient(135deg, #071430 0%, #150754 60%, #072c52 100%);
+    border-bottom: 1px solid rgba(56, 189, 248, 0.28);
+}
+.shiptech-search-input-wrap {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: rgba(255, 255, 255, 0.12);
+    border: 1px solid rgba(56, 189, 248, 0.42);
+    border-radius: 14px;
+    padding: 8px 14px;
+}
+.shiptech-search-input-wrap input {
+    flex: 1;
+    background: transparent;
+    border: none;
+    outline: none;
+    color: #ffffff;
+    font-size: 15px;
+    font-weight: 500;
+}
+.shiptech-search-input-wrap input::placeholder {
+    color: rgba(203, 213, 225, 0.78);
+}
+.shiptech-search-close {
+    width: 38px;
+    height: 38px;
+    border-radius: 12px;
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    background: rgba(255, 255, 255, 0.1);
+    color: #ffffff;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+.shiptech-search-close:hover {
+    background: #ef4444;
+    border-color: #ef4444;
+}
+.shiptech-search-filters {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+    padding: 12px 20px;
+    background: #f8fafc;
+    border-bottom: 1px solid #e2e8f0;
+}
+.shiptech-search-chip {
+    padding: 4px 12px;
+    border-radius: 999px;
+    font-size: 11.5px;
+    font-weight: 700;
+    border: 1px solid #cbd5e1;
+    background: #ffffff;
+    color: #334155;
+    cursor: pointer;
+    transition: all 0.18s ease;
+}
+.shiptech-search-chip.active,
+.shiptech-search-chip:hover {
+    background: #0284c7;
+    color: #ffffff;
+    border-color: #0284c7;
+}
+.shiptech-search-results {
+    padding: 14px 20px 18px;
+    overflow-y: auto;
+    flex: 1;
+}
+.shiptech-search-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 11px 14px;
+    border-radius: 14px;
+    border: 1px solid #e2e8f0;
+    background: #ffffff;
+    text-decoration: none !important;
+    margin-bottom: 8px;
+    transition: all 0.18s ease;
+}
+.shiptech-search-item:hover {
+    border-color: #38bdf8;
+    background: #f0f9ff;
+    transform: translateX(3px);
+}
+.shiptech-search-icon {
+    width: 36px;
+    height: 36px;
+    min-width: 36px;
+    border-radius: 10px;
+    background: linear-gradient(135deg, #09152f 0%, #0284c7 100%);
+    color: #38bdf8;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+    margin-top: 2px;
+}
+.shiptech-search-footer {
+    padding: 10px 20px;
+    background: #f8fafc;
+    border-top: 1px solid #e2e8f0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 11.5px;
+    color: #64748b;
+}
 </style>
 <div class="wrap bg-upper-nav upper-header py-2 px-0" style="background: linear-gradient(90deg, #040b1d 0%, #0d1f47 50%, #07284a 100%); border-bottom: 1px solid rgba(56, 189, 248, 0.2);">
     <div class="container">
@@ -1282,7 +1482,43 @@ section {
                 </div>
             </div>
             <a href="contact.php" class="nav-item nav-link">Contact</a>
+            <button type="button" id="open-site-search-btn" class="nav-search-trigger" aria-label="Search ShipTech website">
+                <i class="fa fa-search"></i>
+                <span>Search</span>
+                <span class="nav-search-kbd">⌘K</span>
+            </button>
         </div>
     </div>
 </nav>
 <!-- Navbar End -->
+
+<!-- Site-Wide Executive Search Modal -->
+<div id="shiptech-search-modal" class="shiptech-search-backdrop" role="dialog" aria-modal="true" aria-labelledby="shiptech-search-label">
+    <div class="shiptech-search-dialog">
+        <div class="shiptech-search-header">
+            <div class="shiptech-search-input-wrap">
+                <i class="fa fa-search text-info"></i>
+                <input type="search" id="shiptech-search-input" maxlength="100" autocomplete="off" spellcheck="false" placeholder="Search faculty, courses, Ph.D., CESST, placement, gallery, notices..." aria-label="Search website content">
+            </div>
+            <button type="button" id="close-site-search-btn" class="shiptech-search-close" aria-label="Close search">
+                <i class="fa fa-times"></i>
+            </button>
+        </div>
+        <div class="shiptech-search-filters" id="shiptech-search-filters">
+            <button type="button" class="shiptech-search-chip active" data-search-cat="all">All</button>
+            <button type="button" class="shiptech-search-chip" data-search-cat="Pages">Pages</button>
+            <button type="button" class="shiptech-search-chip" data-search-cat="Faculty">Faculty &amp; Staff</button>
+            <button type="button" class="shiptech-search-chip" data-search-cat="Academics">Courses &amp; Syllabi</button>
+            <button type="button" class="shiptech-search-chip" data-search-cat="Research">Research &amp; Ph.D.</button>
+            <button type="button" class="shiptech-search-chip" data-search-cat="News & Events">News &amp; Events</button>
+            <button type="button" class="shiptech-search-chip" data-search-cat="Gallery & CESST">Gallery &amp; CESST</button>
+        </div>
+        <div id="shiptech-search-results" class="shiptech-search-results">
+            <!-- Populated dynamically by js/site-data.js -->
+        </div>
+        <div class="shiptech-search-footer">
+            <span id="shiptech-search-status">Type to search across Department of Ship Technology, CUSAT</span>
+            <span><kbd style="background:#e2e8f0; color:#334155; padding:2px 6px; border-radius:4px;">ESC</kbd> to close</span>
+        </div>
+    </div>
+</div>
