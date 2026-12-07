@@ -1979,6 +1979,7 @@
         if (!window.__SHIPTECH_DATA__) window.__SHIPTECH_DATA__ = SEED_DATA;
     }
 
+    window.__IS_STATIC_DEMO__ = (location.hostname.indexOf("github.io") !== -1 || location.hostname.indexOf("vercel.app") !== -1 || location.protocol === "file:");
     var origFetch = window.fetch;
     window.fetch = function(input, init) {
         var url = typeof input === "string" ? input : (input && input.url ? input.url : "");
@@ -1999,7 +2000,9 @@
             fetchUrl = basePath + input;
         }
 
-        if (url.indexOf("/api/") !== -1 && (location.hostname.indexOf("github.io") !== -1 || location.hostname.indexOf("vercel.app") !== -1 || location.protocol === "file:")) {
+        var isStaticDemo = (location.hostname.indexOf("github.io") !== -1 || location.hostname.indexOf("vercel.app") !== -1 || location.protocol === "file:");
+        window.__IS_STATIC_DEMO__ = isStaticDemo;
+        if (url.indexOf("/api/") !== -1 && isStaticDemo) {
             return handleVirtualApi(url, method, init);
         }
         return origFetch.call(this, fetchUrl, init).then(function(resp) {
@@ -2010,7 +2013,7 @@
                 return resp;
             }
             var ct = (resp.headers && resp.headers.get("Content-Type")) || "";
-            // If real server returned a JSON response (even 400/401/429/500), return it directly without faking success
+            // If real server returned a JSON response (even 400/401/413/429/500), return it directly without faking success
             if (ct.indexOf("application/json") !== -1) {
                 return resp;
             }
@@ -2022,15 +2025,19 @@
                     if (phpResp && (phpResp.ok || phpCt.indexOf("application/json") !== -1)) {
                         return phpResp;
                     }
-                    return handleVirtualApi(url, method, init);
-                }).catch(function() {
-                    return handleVirtualApi(url, method, init);
+                    var st = (phpResp && phpResp.status) || resp.status || 500;
+                    if (st === 413) {
+                        return jsonResp({ ok: false, error: "File is too large for the server's upload limit (HTTP 413). Please upload .user.ini or increase upload_max_filesize / post_max_size in PHP settings." }, 413);
+                    }
+                    return jsonResp({ ok: false, error: "Server error (HTTP " + st + ") while calling " + url + ". Please check api.php, PHP version (pdo_sqlite), and upload limits." }, st);
+                }).catch(function(err2) {
+                    return jsonResp({ ok: false, error: "Network error reaching server API: " + (err2 && err2.message ? err2.message : "Connection failed") }, 502);
                 });
             }
             return resp;
         }).catch(function(err) {
             if (url.indexOf("/api/") !== -1) {
-                return handleVirtualApi(url, method, init);
+                return jsonResp({ ok: false, error: "Could not reach server API (" + (err && err.message ? err.message : "network error") + ")." }, 502);
             }
             throw err;
         });
@@ -3207,14 +3214,14 @@ function openModal(id) {
     var schema = schemas[currentTab];
     if (!schema) return;
     var record = null;
-    if (id) {
-        record = (dbData[currentTab] || []).find(function (x) { return x.id === id; });
+    if (id !== undefined && id !== null && id !== '') {
+        record = (dbData[currentTab] || []).find(function (x) { return Number(x.id) === Number(id); });
     }
-    document.getElementById('crud-id').value = id || '';
+    document.getElementById('crud-id').value = (id !== undefined && id !== null) ? id : '';
     document.getElementById('modal-title').textContent = (id ? 'Edit ' : 'Add New ') + schema.singular;
 
     var fieldsHtml = schema.fields.map(function (f) {
-        var val = record ? (record[f.name] !== undefined ? record[f.name] : '') : (f.default !== undefined ? f.default : '');
+        var val = record ? ((record[f.name] !== undefined && record[f.name] !== null) ? record[f.name] : '') : (f.default !== undefined ? f.default : '');
         var inputHtml = '';
         if (f.type === 'textarea') {
             inputHtml = '<textarea class="form-control" name="' + f.name + '" rows="3" ' + (f.required ? 'required' : '') + '>' + esc(val) + '</textarea>';
@@ -3346,38 +3353,50 @@ function uploadMultiPhotosToAlbum(fileInput, multiId) {
     showToast('Uploading ' + files.length + ' photo(s)...');
 
     files.forEach(function (file) {
-        if (file.size > 25 * 1024 * 1024) {
-            alert(file.name + ' exceeds 25 MB limit and was skipped.');
+        if (file.size > 32 * 1024 * 1024) {
+            alert(file.name + ' exceeds 32 MB limit and was skipped.');
             return;
         }
-        var reader = new FileReader();
-        reader.onload = function (e) {
-            fetch('/api/admin/upload', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({
-                    filename: file.name,
-                    tab: 'gallery',
-                    data: e.target.result
-                })
-            })
-            .then(function (r) { return r.json(); })
-            .then(function (res) {
-                if (res && res.path) {
-                    window.__multiPhotoState__[multiId].push({ url: res.path, caption: '' });
-                    var coverInput = document.getElementById('field-img-image');
-                    if (coverInput && (!coverInput.value || coverInput.value === 'gallery_data/images/02_DSC_8646.JPG')) {
-                        coverInput.value = res.path;
-                    }
-                    uploadedCount++;
-                    renderMultiPhotoGrid(multiId);
-                    showToast('Uploaded ' + uploadedCount + ' of ' + files.length + ' photo(s)!');
-                } else if (res && res.error) {
-                    alert(res.error);
+        function handleUploadResponse(res) {
+            if (res && res.path) {
+                window.__multiPhotoState__[multiId].push({ url: res.path, caption: '' });
+                var coverInput = document.getElementById('field-img-image');
+                if (coverInput && (!coverInput.value || coverInput.value === 'gallery_data/images/02_DSC_8646.JPG')) {
+                    coverInput.value = res.path;
                 }
-            });
-        };
-        reader.readAsDataURL(file);
+                uploadedCount++;
+                renderMultiPhotoGrid(multiId);
+                showToast('Uploaded ' + uploadedCount + ' of ' + files.length + ' photo(s)!');
+            } else if (res && res.error) {
+                alert(res.error);
+            }
+        }
+        if (!window.__IS_STATIC_DEMO__) {
+            var fd = new FormData();
+            fd.append('file', file);
+            fd.append('tab', 'gallery');
+            fetch('/api/admin/upload', { method: 'POST', body: fd })
+                .then(function (r) { return r.json(); })
+                .then(handleUploadResponse)
+                .catch(function (err) { alert('Upload failed: ' + err.message); });
+        } else {
+            var reader = new FileReader();
+            reader.onload = function (e) {
+                fetch('/api/admin/upload', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        filename: file.name,
+                        tab: 'gallery',
+                        data: e.target.result
+                    })
+                })
+                .then(function (r) { return r.json(); })
+                .then(handleUploadResponse)
+                .catch(function (err) { alert('Upload failed: ' + err.message); });
+            };
+            reader.readAsDataURL(file);
+        }
     });
     fileInput.value = '';
 }
@@ -3385,35 +3404,54 @@ function uploadMultiPhotosToAlbum(fileInput, multiId) {
 function uploadFileToInput(fileInput, targetInputId) {
     var file = fileInput.files[0];
     if (!file) return;
-    var maxBytes = 25 * 1024 * 1024; // 25 MB limit
+    var maxBytes = 32 * 1024 * 1024; // 32 MB limit
     if (file.size > maxBytes) {
-        alert('File size exceeds the 25 MB limit. Please select a file under 25 MB.');
+        alert('File size exceeds the 32 MB limit. Please select a file under 32 MB.');
+        fileInput.value = '';
+        return;
+    }
+    var isPdf = /\.pdf$/i.test(file.name) || file.type === 'application/pdf';
+    if (window.__IS_STATIC_DEMO__ && isPdf && file.size > 2.5 * 1024 * 1024) {
+        alert('This Vercel preview uses browser localStorage (~5 MB limit) and cannot store PDFs larger than 2.5 MB. Please upload this PDF on your live CUSAT PHP server (shiptech.cusat.ac.in), which supports PDFs up to 32 MB directly on disk.');
         fileInput.value = '';
         return;
     }
     showToast('Uploading ' + file.name + ' (' + (file.size / (1024 * 1024)).toFixed(2) + ' MB)...');
-    var reader = new FileReader();
-    reader.onload = function (e) {
-        fetch('/api/admin/upload', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-                filename: file.name,
-                tab: currentTab,
-                data: e.target.result
+    function handleSingleUpload(res) {
+        if (res && res.path) {
+            document.getElementById(targetInputId).value = res.path;
+            showToast('File ready! Now click "Save & Publish" below.');
+        } else {
+            alert((res && res.error) || 'Upload failed. Please check server upload limits.');
+        }
+    }
+    if (!window.__IS_STATIC_DEMO__) {
+        var fd = new FormData();
+        fd.append('file', file);
+        fd.append('tab', currentTab);
+        fetch('/api/admin/upload', { method: 'POST', body: fd })
+            .then(function (r) { return r.json(); })
+            .then(handleSingleUpload)
+            .catch(function (err) { alert('Upload failed: ' + err.message); });
+    } else {
+        var reader = new FileReader();
+        reader.onload = function (e) {
+            fetch('/api/admin/upload', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    filename: file.name,
+                    tab: currentTab,
+                    data: e.target.result
+                })
             })
-        })
-        .then(function (r) { return r.json(); })
-        .then(function (res) {
-            if (res.path) {
-                document.getElementById(targetInputId).value = res.path;
-                showToast('File ready! Now click "Save & Publish" below.');
-            } else if (res.error) {
-                alert(res.error);
-            }
-        });
-    };
-    reader.readAsDataURL(file);
+            .then(function (r) { return r.json(); })
+            .then(handleSingleUpload)
+            .catch(function (err) { alert('Upload failed: ' + err.message); });
+        };
+        reader.readAsDataURL(file);
+    }
+    fileInput.value = '';
 }
 
 document.getElementById('crud-form').addEventListener('submit', function (e) {

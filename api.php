@@ -61,9 +61,10 @@ function get_db($db_path) {
     $pdo = new PDO('sqlite:' . $db_path);
     $pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
     $pdo->setAttribute(PDO::ATTR_DEFAULT_FETCH_MODE, PDO::FETCH_ASSOC);
+    $pdo->setAttribute(PDO::ATTR_STRINGIFY_FETCHES, false);
     @$pdo->exec('PRAGMA busy_timeout = 5000;');
     @$pdo->exec('PRAGMA foreign_keys = ON;');
-    // Auto-migrate gallery multi-photo album columns if missing on older DBs
+    // Auto-migrate gallery multi-photo album columns & faculty detail columns if missing on older DBs
     try {
         $g_cols = [];
         foreach ($pdo->query('PRAGMA table_info(gallery)')->fetchAll() as $col_row) {
@@ -77,6 +78,15 @@ function get_db($db_path) {
         }
         if (!isset($g_cols['photos'])) {
             @$pdo->exec("ALTER TABLE gallery ADD COLUMN photos TEXT DEFAULT '[]'");
+        }
+        $f_cols = [];
+        foreach ($pdo->query('PRAGMA table_info(faculty)')->fetchAll() as $fcol_row) {
+            $f_cols[$fcol_row['name']] = true;
+        }
+        foreach (['bio', 'address', 'iqac_url', 'interests', 'experience', 'education', 'publications', 'projects', 'other_info'] as $fcol) {
+            if (!isset($f_cols[$fcol])) {
+                @$pdo->exec("ALTER TABLE faculty ADD COLUMN {$fcol} TEXT DEFAULT ''");
+            }
         }
     } catch (Throwable $ignore) {}
     return $pdo;
@@ -346,23 +356,7 @@ try {
     }
 
     if ($method === 'POST' && $route === '/api/admin/upload') {
-        $filename = basename((string)($body['filename'] ?? 'upload.jpg'));
-        $tab = (string)($body['tab'] ?? '');
-        $safe_name = preg_replace('/[^a-zA-Z0-9._-]/', '_', $filename);
-        $ext = strtolower(pathinfo($safe_name, PATHINFO_EXTENSION));
         $allowed_exts = ['jpg', 'jpeg', 'png', 'webp', 'gif', 'pdf'];
-        if (!in_array($ext, $allowed_exts, true)) {
-            send_json(['ok' => false, 'error' => 'File type not allowed. Only JPG, PNG, WEBP, GIF, and PDF files are permitted.'], 400);
-        }
-        $safe_name = time() . '_' . $safe_name;
-        $data_url = (string)($body['data'] ?? '');
-        if (strpos($data_url, ',') !== false) {
-            $data_url = explode(',', $data_url, 2)[1];
-        }
-        $raw_bytes = base64_decode($data_url);
-        if (!$raw_bytes || strlen($raw_bytes) > 25 * 1024 * 1024) {
-            send_json(['ok' => false, 'error' => 'File is empty or exceeds 25 MB limit'], 400);
-        }
         $folder_map = [
             'gallery' => 'gallery_data/images',
             'faculty' => 'faculty_data/images',
@@ -371,15 +365,79 @@ try {
             'testimonials' => 'testimonials_data/images',
             'placement_brochures' => 'placement_data/brochures',
         ];
+        $content_type = strtolower((string)($_SERVER['CONTENT_TYPE'] ?? ''));
+
+        // Detect PHP post_max_size overflow (PHP empties $_POST and $_FILES silently when exceeded)
+        $content_len = intval($_SERVER['CONTENT_LENGTH'] ?? 0);
+        if ($content_len > 0 && empty($_FILES) && empty($_POST) && empty($body)) {
+            $pmax = ini_get('post_max_size') ?: '8M';
+            $umax = ini_get('upload_max_filesize') ?: '2M';
+            send_json([
+                'ok' => false,
+                'error' => "Uploaded file is larger than the server PHP limit (upload_max_filesize={$umax}, post_max_size={$pmax}). Please ensure .user.ini is uploaded or increase PHP upload limits in cPanel/MultiPHP INI Editor."
+            ], 413);
+        }
+
+        $filename = 'upload.jpg';
+        $tab = '';
+        $raw_bytes = null;
+        $tmp_upload_path = null;
+
+        if (!empty($_FILES['file'])) {
+            $f = $_FILES['file'];
+            $err_code = intval($f['error'] ?? UPLOAD_ERR_NO_FILE);
+            if ($err_code !== UPLOAD_ERR_OK) {
+                $umax = ini_get('upload_max_filesize') ?: '2M';
+                $pmax = ini_get('post_max_size') ?: '8M';
+                if ($err_code === UPLOAD_ERR_INI_SIZE || $err_code === UPLOAD_ERR_FORM_SIZE) {
+                    send_json(['ok' => false, 'error' => "File exceeds server PHP upload limit (upload_max_filesize={$umax}, post_max_size={$pmax}). Increase limits in .user.ini or cPanel MultiPHP INI Editor."], 413);
+                }
+                send_json(['ok' => false, 'error' => 'Upload failed with PHP error code ' . $err_code], 400);
+            }
+            $filename = basename((string)($f['name'] ?? 'upload.jpg'));
+            $tab = (string)($_POST['tab'] ?? '');
+            $tmp_upload_path = $f['tmp_name'];
+            $file_size = intval($f['size'] ?? 0);
+            if ($file_size <= 0 || $file_size > 32 * 1024 * 1024) {
+                send_json(['ok' => false, 'error' => 'File is empty or exceeds 32 MB limit'], 400);
+            }
+        } else {
+            $filename = basename((string)($body['filename'] ?? 'upload.jpg'));
+            $tab = (string)($body['tab'] ?? '');
+            $data_url = (string)($body['data'] ?? '');
+            if (strpos($data_url, ',') !== false) {
+                $data_url = explode(',', $data_url, 2)[1];
+            }
+            $raw_bytes = base64_decode($data_url);
+            if (!$raw_bytes || strlen($raw_bytes) > 32 * 1024 * 1024) {
+                send_json(['ok' => false, 'error' => 'File is empty or exceeds 32 MB limit'], 400);
+            }
+            $file_size = strlen($raw_bytes);
+        }
+
+        $safe_name = preg_replace('/[^a-zA-Z0-9._-]/', '_', $filename);
+        $ext = strtolower(pathinfo($safe_name, PATHINFO_EXTENSION));
+        if (!in_array($ext, $allowed_exts, true)) {
+            send_json(['ok' => false, 'error' => 'File type not allowed. Only JPG, PNG, WEBP, GIF, and PDF files are permitted.'], 400);
+        }
+        $safe_name = time() . '_' . $safe_name;
+
         $rel_dir = ($ext === 'pdf') ? 'placement_data/brochures' : ($folder_map[$tab] ?? 'uploads');
         $target_dir = $BASE_DIR . '/' . $rel_dir;
         if (!is_dir($target_dir)) {
             @mkdir($target_dir, 0755, true);
         }
-        if (@file_put_contents($target_dir . '/' . $safe_name, $raw_bytes) === false) {
-            send_json(['ok' => false, 'error' => 'Server folder "' . $rel_dir . '" is not writable. Please grant write permission (chmod 775) on the server.'], 500);
+        $dest_path = $target_dir . '/' . $safe_name;
+        if ($tmp_upload_path !== null) {
+            if (!@move_uploaded_file($tmp_upload_path, $dest_path)) {
+                send_json(['ok' => false, 'error' => 'Server folder "' . $rel_dir . '" is not writable. Please grant write permission (chmod 775) on the server.'], 500);
+            }
+        } else {
+            if (@file_put_contents($dest_path, $raw_bytes) === false) {
+                send_json(['ok' => false, 'error' => 'Server folder "' . $rel_dir . '" is not writable. Please grant write permission (chmod 775) on the server.'], 500);
+            }
         }
-        send_json(['ok' => true, 'path' => $rel_dir . '/' . $safe_name, 'size_kb' => round(strlen($raw_bytes) / 1024.0, 1)]);
+        send_json(['ok' => true, 'path' => $rel_dir . '/' . $safe_name, 'size_kb' => round($file_size / 1024.0, 1)]);
     }
 
     // Firewall-safe POST delete endpoint (avoids Apache/WAF blocking HTTP DELETE method)

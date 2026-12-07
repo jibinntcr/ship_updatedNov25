@@ -570,16 +570,50 @@ class ShiptechServerHandler(http.server.SimpleHTTPRequestHandler):
             return
 
         if path == "/api/admin/upload":
-            try:
-                body = self.read_json(max_bytes=MAX_JSON_PAYLOAD_BYTES)
-            except ValueError:
-                self.send_json({"ok": False, "error": "Upload payload exceeds maximum size limit"}, status=413)
-                return
-            except Exception:
-                self.send_json({"ok": False, "error": "Invalid upload payload"}, status=400)
-                return
-            filename = os.path.basename(str(body.get("filename", "upload.jpg")))
-            tab = str(body.get("tab", ""))
+            ct_header = self.headers.get("Content-Type", "")
+            filename = "upload.jpg"
+            tab = ""
+            raw_bytes = b""
+            max_bytes = 32 * 1024 * 1024  # 32 MB max (supports large placement brochures)
+
+            if "multipart/form-data" in ct_header.lower():
+                content_len = int(self.headers.get("Content-Length", "0") or 0)
+                if content_len <= 0 or content_len > max_bytes + 1024 * 1024:
+                    self.send_json({"ok": False, "error": "Upload payload is empty or exceeds 32 MB limit"}, status=413)
+                    return
+                raw_post = self.rfile.read(content_len)
+                from email.parser import BytesParser
+                from email.policy import default as email_policy
+                header_bytes = f"Content-Type: {ct_header}\r\nMIME-Version: 1.0\r\n\r\n".encode("utf-8")
+                msg = BytesParser(policy=email_policy).parsebytes(header_bytes + raw_post)
+                if msg.is_multipart():
+                    for part in msg.iter_parts():
+                        disp_name = part.get_param("name", header="content-disposition")
+                        if disp_name == "tab":
+                            tab = str(part.get_content()).strip()
+                        elif disp_name == "file":
+                            filename = os.path.basename(str(part.get_filename() or "upload.jpg"))
+                            raw_bytes = part.get_payload(decode=True) or b""
+            else:
+                try:
+                    body = self.read_json(max_bytes=MAX_JSON_PAYLOAD_BYTES)
+                except ValueError:
+                    self.send_json({"ok": False, "error": "Upload payload exceeds maximum size limit"}, status=413)
+                    return
+                except Exception:
+                    self.send_json({"ok": False, "error": "Invalid upload payload"}, status=400)
+                    return
+                filename = os.path.basename(str(body.get("filename", "upload.jpg")))
+                tab = str(body.get("tab", ""))
+                data_url = str(body.get("data", ""))
+                if "," in data_url:
+                    data_url = data_url.split(",", 1)[1]
+                try:
+                    raw_bytes = base64.b64decode(data_url, validate=False)
+                except Exception:
+                    self.send_json({"ok": False, "error": "Invalid base64 file data"}, status=400)
+                    return
+
             safe_name = re.sub(r"[^a-zA-Z0-9._-]", "_", filename)
             _, ext = os.path.splitext(safe_name)
             ext = ext.lower()
@@ -587,17 +621,8 @@ class ShiptechServerHandler(http.server.SimpleHTTPRequestHandler):
                 self.send_json({"ok": False, "error": f"File type '{ext or 'unknown'}' is not allowed. Only JPG, PNG, WEBP, GIF, and PDF files are permitted."}, status=400)
                 return
             safe_name = f"{int(time.time())}_{safe_name}"
-            data_url = str(body.get("data", ""))
-            if "," in data_url:
-                data_url = data_url.split(",", 1)[1]
-            try:
-                raw_bytes = base64.b64decode(data_url, validate=False)
-            except Exception:
-                self.send_json({"ok": False, "error": "Invalid base64 file data"}, status=400)
-                return
-            max_bytes = 25 * 1024 * 1024  # 25 MB max (supports 5 MB+ placement brochures)
             if len(raw_bytes) > max_bytes or len(raw_bytes) < 8:
-                self.send_json({"ok": False, "error": "File is empty or exceeds maximum allowed size of 25 MB"}, status=400)
+                self.send_json({"ok": False, "error": "File is empty or exceeds maximum allowed size of 32 MB"}, status=400)
                 return
 
             # Validate magic bytes (file signature) against extension to prevent spoofed executables/HTML
