@@ -1502,74 +1502,100 @@
             }
         }
 
-        // Testimonials Slider (Home page)
+        // Testimonials Slider (Home page) — Owl Carousel safe on live /api/public-data refresh
         var testimonialsSlider = document.getElementById('testimonials-slider');
         var alumniStrip = document.getElementById('testimonials-alumni-strip');
         if (testimonialsSlider && Array.isArray(data.testimonials) && data.testimonials.length > 0) {
-            var totalCount = data.testimonials.length;
-            testimonialsSlider.innerHTML = data.testimonials.map(function (t, idx) {
-                var roleLine1 = t.role || '';
-                var roleLine2 = '';
-                if (roleLine1.indexOf('|') !== -1) {
-                    var rp = roleLine1.split('|');
-                    roleLine1 = rp[0].trim();
-                    roleLine2 = rp.slice(1).join(' | ').trim();
+            var nextTestSig = JSON.stringify(data.testimonials);
+            if (testimonialsSlider.__lastTestimonialsSig !== nextTestSig) {
+                testimonialsSlider.__lastTestimonialsSig = nextTestSig;
+                var wasOwlLoaded = !!(window.jQuery && window.jQuery(testimonialsSlider).hasClass('owl-loaded'));
+                if (wasOwlLoaded) {
+                    try {
+                        window.jQuery(testimonialsSlider).trigger('destroy.owl.carousel');
+                    } catch (e) {}
+                    testimonialsSlider.classList.remove('owl-loaded', 'owl-drag', 'owl-grab', 'owl-hidden');
                 }
-                var formattedContent = esc(t.content || '').replace(/\n\s*\n/g, '</p><p class="mb-2">').replace(/\n/g, '<br />');
-                var numStr = (idx + 1) < 10 ? '0' + (idx + 1) : String(idx + 1);
-                var totStr = totalCount < 10 ? '0' + totalCount : String(totalCount);
-                return (
-                    '<div class="testimonial-item">' +
-                    '  <div class="maritime-testimonial-card">' +
-                    '    <div class="row g-4 align-items-stretch">' +
-                    '      <div class="col-lg-4">' +
-                    '        <div class="testimonial-author-panel">' +
-                    '          <img src="' + esc(t.image || 'testimonials_data/images/madhu_s.png') + '" alt="' + esc(t.name) + '" class="testimonial-portrait-img">' +
-                    '          <span class="testimonial-role-badge"><i class="fa-solid fa-award me-1"></i> Distinguished Alumnus</span>' +
-                    '          <h4 class="testimonial-author-name">' + esc(t.name) + '</h4>' +
-                    '          <p class="testimonial-author-role">' + esc(roleLine1) + '</p>' +
-                    (roleLine2
-                        ? '          <div class="testimonial-author-batch"><i class="fa-solid fa-graduation-cap text-info me-1"></i> ' + esc(roleLine2) + '</div>'
-                        : '') +
-                    '        </div>' +
-                    '      </div>' +
-                    '      <div class="col-lg-8 d-flex">' +
-                    '        <div class="testimonial-quote-panel w-100">' +
-                    '          <div>' +
-                    '            <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-3">' +
-                    '              <span class="vision-tag-pill"><i class="fa-solid fa-quote-left"></i> Industry &amp; Alumni Endorsement</span>' +
-                    '              <span class="maritime-header-pill"><i class="fa-solid fa-ship"></i> Voice ' + numStr + ' / ' + totStr + '</span>' +
-                    '            </div>' +
-                    '            <div id="testimonial-quote-' + idx + '" class="testimonial-quote-body justify-para mobile-collapsible-text">' +
-                    '              <p class="mb-0">' + formattedContent + '</p>' +
-                    '            </div>' +
-                    '            <button type="button" class="mobile-readmore-btn" data-target="#testimonial-quote-' + idx + '" data-more-label="Read Full Testimonial" data-less-label="Show Less">' +
-                    '              <span>Read Full Testimonial</span>' +
-                    '              <i class="fa-solid fa-chevron-down"></i>' +
-                    '            </button>' +
-                    '          </div>' +
-                    '          <div class="testimonial-quote-footer">' +
-                    '            <span class="maritime-footer-note"><i class="fa-solid fa-circle-check text-info"></i> Official Graduate &amp; Recruiter Testimony &mdash; DoST CUSAT</span>' +
-                    '            <span class="small fw-bold" style="color: #0284c7;">' + esc(t.name) + '</span>' +
-                    '          </div>' +
-                    '        </div>' +
-                    '      </div>' +
-                    '    </div>' +
-                    '  </div>' +
-                    '</div>'
-                );
-            }).join('');
-
-            if (alumniStrip) {
-                var pillsHtml = data.testimonials.map(function (t, idx) {
+                var totalCount = data.testimonials.length;
+                testimonialsSlider.innerHTML = data.testimonials.map(function (t, idx) {
+                    var roleLine1 = t.role || '';
+                    var roleLine2 = '';
+                    if (roleLine1.indexOf('|') !== -1) {
+                        var rp = roleLine1.split('|');
+                        roleLine1 = rp[0].trim();
+                        roleLine2 = rp.slice(1).join(' | ').trim();
+                    }
+                    var formattedContent = esc(t.content || '').replace(/\n\s*\n/g, '</p><p class="mb-2">').replace(/\n/g, '<br />');
+                    var numStr = (idx + 1) < 10 ? '0' + (idx + 1) : String(idx + 1);
+                    var totStr = totalCount < 10 ? '0' + totalCount : String(totalCount);
                     return (
-                        '<button type="button" class="testimonial-alumni-pill' + (idx === 0 ? ' active' : '') + '" data-slide-to="' + idx + '">' +
-                        '  <img src="' + esc(t.image || 'testimonials_data/images/madhu_s.png') + '" alt="' + esc(t.name) + '">' +
-                        '  <span>' + esc(t.name) + '</span>' +
-                        '</button>'
+                        '<div class="testimonial-item">' +
+                        '  <div class="maritime-testimonial-card">' +
+                        '    <div class="row g-4 align-items-stretch">' +
+                        '      <div class="col-lg-4">' +
+                        '        <div class="testimonial-author-panel">' +
+                        '          <img src="' + esc(t.image || 'testimonials_data/images/madhu_s.png') + '" alt="' + esc(t.name) + '" class="testimonial-portrait-img">' +
+                        '          <span class="testimonial-role-badge"><i class="fa-solid fa-award me-1"></i> Distinguished Alumnus</span>' +
+                        '          <h4 class="testimonial-author-name">' + esc(t.name) + '</h4>' +
+                        '          <p class="testimonial-author-role">' + esc(roleLine1) + '</p>' +
+                        (roleLine2
+                            ? '          <div class="testimonial-author-batch"><i class="fa-solid fa-graduation-cap text-info me-1"></i> ' + esc(roleLine2) + '</div>'
+                            : '') +
+                        '        </div>' +
+                        '      </div>' +
+                        '      <div class="col-lg-8 d-flex">' +
+                        '        <div class="testimonial-quote-panel w-100">' +
+                        '          <div>' +
+                        '            <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-3">' +
+                        '              <span class="vision-tag-pill"><i class="fa-solid fa-quote-left"></i> Industry &amp; Alumni Endorsement</span>' +
+                        '              <span class="maritime-header-pill"><i class="fa-solid fa-ship"></i> Voice ' + numStr + ' / ' + totStr + '</span>' +
+                        '            </div>' +
+                        '            <div id="testimonial-quote-' + idx + '" class="testimonial-quote-body justify-para mobile-collapsible-text">' +
+                        '              <p class="mb-0">' + formattedContent + '</p>' +
+                        '            </div>' +
+                        '            <button type="button" class="mobile-readmore-btn" data-target="#testimonial-quote-' + idx + '" data-more-label="Read Full Testimonial" data-less-label="Show Less">' +
+                        '              <span>Read Full Testimonial</span>' +
+                        '              <i class="fa-solid fa-chevron-down"></i>' +
+                        '            </button>' +
+                        '          </div>' +
+                        '          <div class="testimonial-quote-footer">' +
+                        '            <span class="maritime-footer-note"><i class="fa-solid fa-circle-check text-info"></i> Official Graduate &amp; Recruiter Testimony &mdash; DoST CUSAT</span>' +
+                        '            <span class="small fw-bold" style="color: #0284c7;">' + esc(t.name) + '</span>' +
+                        '          </div>' +
+                        '        </div>' +
+                        '      </div>' +
+                        '    </div>' +
+                        '  </div>' +
+                        '</div>'
                     );
                 }).join('');
-                alumniStrip.innerHTML = '<div class="testimonial-marquee-track">' + pillsHtml + pillsHtml + '</div>';
+
+                if (alumniStrip) {
+                    var pillsHtml = data.testimonials.map(function (t, idx) {
+                        return (
+                            '<button type="button" class="testimonial-alumni-pill' + (idx === 0 ? ' active' : '') + '" data-slide-to="' + idx + '">' +
+                            '  <img src="' + esc(t.image || 'testimonials_data/images/madhu_s.png') + '" alt="' + esc(t.name) + '">' +
+                            '  <span>' + esc(t.name) + '</span>' +
+                            '</button>'
+                        );
+                    }).join('');
+                    alumniStrip.innerHTML = '<div class="testimonial-marquee-track">' + pillsHtml + pillsHtml + '</div>';
+                }
+
+                if (wasOwlLoaded && window.jQuery && typeof window.jQuery.fn.owlCarousel === 'function') {
+                    window.jQuery(testimonialsSlider).owlCarousel({
+                        loop: true,
+                        autoHeight: true,
+                        margin: 0,
+                        autoplay: true,
+                        autoplayTimeout: 7000,
+                        autoplayHoverPause: true,
+                        smartSpeed: 850,
+                        items: 1,
+                        nav: false,
+                        dots: true
+                    });
+                }
             }
         }
 
