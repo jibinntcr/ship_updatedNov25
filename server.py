@@ -21,32 +21,34 @@ ALLOWED_TABLES = {
         "name", "designation", "specialization", "email", "phone", "image",
         "profile_url", "facebook", "twitter", "linkedin", "sort_order",
         "bio", "address", "iqac_url", "interests", "experience",
-        "education", "publications", "projects", "other_info"
+        "education", "publications", "projects", "other_info", "is_active"
     ],
-    "technical_staff": ["name", "designation", "email", "phone", "image", "sort_order"],
-    "research_guides": ["name", "designation", "research_areas", "image", "profile_url", "sort_order"],
-    "phd_awarded": ["name", "thesis_title", "supervisor", "year_of_award", "sort_order"],
-    "phd_students": ["name", "thesis_title", "supervisor", "year_of_registration", "sort_order"],
-    "mous": ["title", "year", "description", "image", "sort_order"],
-    "syllabi": ["programme", "title", "file_url", "sort_order"],
-    "approvals": ["title", "year_badge", "description", "file_url", "sort_order"],
-    "recognitions": ["name", "designation", "achievements", "sort_order"],
-    "banners": ["title", "subtitle", "image", "sort_order"],
-    "news_items": ["title", "news_date", "summary", "image", "file_url", "sort_order"],
-    "placement_stats": ["programme", "batch_title", "highlights", "image", "sort_order"],
-    "conference_presentations": ["programme", "title", "image", "sort_order"],
-    "cesst_personnel": ["name", "designation", "image", "sort_order"],
-    "cesst_projects": ["project_type", "title", "details", "sort_order"],
-    "cesst_events": ["title", "event_date", "image", "sort_order"],
-    "courses": ["title", "description", "duration", "image", "link", "sort_order"],
-    "events": ["title", "event_date", "description", "image", "link"],
-    "gallery": ["title", "category", "event_date", "caption", "image", "photos"],
+    "technical_staff": ["name", "designation", "email", "phone", "image", "sort_order", "is_active"],
+    "research_guides": ["name", "designation", "research_areas", "image", "profile_url", "sort_order", "is_active"],
+    "phd_awarded": ["name", "thesis_title", "supervisor", "year_of_award", "sort_order", "is_active"],
+    "phd_students": ["name", "thesis_title", "supervisor", "year_of_registration", "sort_order", "is_active"],
+    "mous": ["title", "year", "description", "image", "sort_order", "is_active"],
+    "syllabi": ["programme", "title", "file_url", "sort_order", "is_active"],
+    "approvals": ["title", "year_badge", "description", "file_url", "sort_order", "is_active"],
+    "recognitions": ["name", "designation", "achievements", "sort_order", "is_active"],
+    "banners": ["title", "subtitle", "image", "sort_order", "is_active"],
+    "news_items": ["title", "news_date", "summary", "image", "file_url", "sort_order", "is_active"],
+    "placement_stats": ["programme", "batch_title", "highlights", "image", "sort_order", "is_active"],
+    "conference_presentations": ["programme", "title", "image", "sort_order", "is_active"],
+    "cesst_personnel": ["name", "designation", "image", "sort_order", "is_active"],
+    "cesst_projects": ["project_type", "title", "details", "sort_order", "is_active"],
+    "cesst_events": ["title", "event_date", "image", "sort_order", "is_active"],
+    "courses": ["title", "description", "duration", "image", "link", "sort_order", "is_active"],
+    "events": ["title", "event_date", "description", "image", "link", "is_active"],
+    "gallery": ["title", "category", "event_date", "caption", "image", "photos", "is_active"],
     "announcements": ["title", "link", "is_active"],
-    "testimonials": ["name", "role", "content", "image"],
-    "placement_brochures": ["title", "file_path", "image", "sort_order"],
-    "placement_coordinators": ["name", "role_type", "email", "phone", "sort_order"],
+    "testimonials": ["name", "role", "content", "image", "is_active"],
+    "placement_brochures": ["title", "file_path", "image", "sort_order", "is_active"],
+    "placement_coordinators": ["name", "role_type", "email", "phone", "sort_order", "is_active"],
     "inquiries": ["type", "name", "email", "subject_or_batch", "category", "message"],
 }
+
+CONTENT_TABLES = [t for t in ALLOWED_TABLES if t != "inquiries"]
 
 # In-memory cache for fast public reads (< 1ms response time)
 _CACHE_LOCK = threading.Lock()
@@ -124,8 +126,42 @@ def ensure_gallery_columns():
         if "photos" not in cols:
             conn.execute("ALTER TABLE gallery ADD COLUMN photos TEXT DEFAULT '[]'")
             changed = True
+        # Ensure universal is_active visibility flag on every content table
+        for tbl in CONTENT_TABLES:
+            t_cols = {r[1] for r in conn.execute(f"PRAGMA table_info({tbl})").fetchall()}
+            if t_cols and "is_active" not in t_cols:
+                conn.execute(f"ALTER TABLE {tbl} ADD COLUMN is_active INTEGER NOT NULL DEFAULT 1")
+                changed = True
+        # Ensure optimal composite indexes for active + sorted public reads
+        index_sqls = [
+            "CREATE INDEX IF NOT EXISTS idx_faculty_active_sort ON faculty(is_active, sort_order ASC, id ASC)",
+            "CREATE INDEX IF NOT EXISTS idx_staff_active_sort ON technical_staff(is_active, sort_order ASC, id ASC)",
+            "CREATE INDEX IF NOT EXISTS idx_research_guides_active_sort ON research_guides(is_active, sort_order ASC, id ASC)",
+            "CREATE INDEX IF NOT EXISTS idx_phd_awarded_active_sort ON phd_awarded(is_active, sort_order ASC, id ASC)",
+            "CREATE INDEX IF NOT EXISTS idx_phd_students_active_sort ON phd_students(is_active, sort_order ASC, id ASC)",
+            "CREATE INDEX IF NOT EXISTS idx_mous_active_sort ON mous(is_active, sort_order ASC, id ASC)",
+            "CREATE INDEX IF NOT EXISTS idx_syllabi_active_sort ON syllabi(is_active, programme, sort_order ASC, id ASC)",
+            "CREATE INDEX IF NOT EXISTS idx_approvals_active_sort ON approvals(is_active, sort_order ASC, id ASC)",
+            "CREATE INDEX IF NOT EXISTS idx_recognitions_active_sort ON recognitions(is_active, sort_order ASC, id ASC)",
+            "CREATE INDEX IF NOT EXISTS idx_banners_active_sort ON banners(is_active, sort_order ASC, id ASC)",
+            "CREATE INDEX IF NOT EXISTS idx_news_items_active_sort ON news_items(is_active, sort_order ASC, id DESC)",
+            "CREATE INDEX IF NOT EXISTS idx_placement_stats_active_sort ON placement_stats(is_active, programme, sort_order ASC, id ASC)",
+            "CREATE INDEX IF NOT EXISTS idx_conf_pres_active_sort ON conference_presentations(is_active, programme, sort_order ASC, id ASC)",
+            "CREATE INDEX IF NOT EXISTS idx_cesst_personnel_active_sort ON cesst_personnel(is_active, sort_order ASC, id ASC)",
+            "CREATE INDEX IF NOT EXISTS idx_cesst_projects_active_sort ON cesst_projects(is_active, project_type, sort_order ASC, id ASC)",
+            "CREATE INDEX IF NOT EXISTS idx_cesst_events_active_sort ON cesst_events(is_active, sort_order ASC, id DESC)",
+            "CREATE INDEX IF NOT EXISTS idx_courses_active_sort ON courses(is_active, sort_order ASC, id ASC)",
+            "CREATE INDEX IF NOT EXISTS idx_events_active_date ON events(is_active, event_date DESC, id DESC)",
+            "CREATE INDEX IF NOT EXISTS idx_gallery_active_id ON gallery(is_active, id DESC)",
+            "CREATE INDEX IF NOT EXISTS idx_testimonials_active_id ON testimonials(is_active, id ASC)",
+            "CREATE INDEX IF NOT EXISTS idx_brochures_active_sort ON placement_brochures(is_active, sort_order ASC, id ASC)",
+            "CREATE INDEX IF NOT EXISTS idx_coordinators_active_sort ON placement_coordinators(is_active, role_type, sort_order ASC, id ASC)",
+        ]
+        for sql in index_sqls:
+            conn.execute(sql)
         if changed:
-            conn.commit()
+            conn.execute("PRAGMA analyze;")
+        conn.commit()
     finally:
         conn.close()
 
@@ -150,29 +186,29 @@ def get_public_data_payload():
     try:
         data = {
             "settings": fetch_settings(conn),
-            "announcements": fetch_table(conn, "SELECT * FROM announcements WHERE is_active = 1 ORDER BY id DESC"),
-            "faculty": fetch_table(conn, "SELECT * FROM faculty ORDER BY sort_order ASC, id ASC"),
-            "technical_staff": fetch_table(conn, "SELECT * FROM technical_staff ORDER BY sort_order ASC, id ASC"),
-            "research_guides": fetch_table(conn, "SELECT * FROM research_guides ORDER BY sort_order ASC, id ASC"),
-            "phd_awarded": fetch_table(conn, "SELECT * FROM phd_awarded ORDER BY sort_order ASC, id ASC"),
-            "phd_students": fetch_table(conn, "SELECT * FROM phd_students ORDER BY sort_order ASC, id ASC"),
-            "mous": fetch_table(conn, "SELECT * FROM mous ORDER BY sort_order ASC, id ASC"),
-            "syllabi": fetch_table(conn, "SELECT * FROM syllabi ORDER BY sort_order ASC, id ASC"),
-            "approvals": fetch_table(conn, "SELECT * FROM approvals ORDER BY sort_order ASC, id ASC"),
-            "recognitions": fetch_table(conn, "SELECT * FROM recognitions ORDER BY sort_order ASC, id ASC"),
-            "banners": fetch_table(conn, "SELECT * FROM banners ORDER BY sort_order ASC, id ASC"),
-            "news_items": fetch_table(conn, "SELECT * FROM news_items ORDER BY sort_order ASC, id DESC"),
-            "placement_stats": fetch_table(conn, "SELECT * FROM placement_stats ORDER BY sort_order ASC, id ASC"),
-            "conference_presentations": fetch_table(conn, "SELECT * FROM conference_presentations ORDER BY sort_order ASC, id ASC"),
-            "cesst_personnel": fetch_table(conn, "SELECT * FROM cesst_personnel ORDER BY sort_order ASC, id ASC"),
-            "cesst_projects": fetch_table(conn, "SELECT * FROM cesst_projects ORDER BY sort_order ASC, id ASC"),
-            "cesst_events": fetch_table(conn, "SELECT * FROM cesst_events ORDER BY sort_order ASC, id DESC"),
-            "courses": fetch_table(conn, "SELECT * FROM courses ORDER BY sort_order ASC, id ASC"),
-            "events": fetch_table(conn, "SELECT * FROM events ORDER BY event_date DESC, id DESC"),
-            "gallery": fetch_table(conn, "SELECT * FROM gallery ORDER BY id DESC"),
-            "testimonials": fetch_table(conn, "SELECT * FROM testimonials ORDER BY id ASC"),
-            "placement_brochures": fetch_table(conn, "SELECT * FROM placement_brochures ORDER BY sort_order ASC, id ASC"),
-            "placement_coordinators": fetch_table(conn, "SELECT * FROM placement_coordinators ORDER BY sort_order ASC, id ASC"),
+            "announcements": fetch_table(conn, "SELECT * FROM announcements WHERE COALESCE(is_active, 1) = 1 ORDER BY id DESC"),
+            "faculty": fetch_table(conn, "SELECT * FROM faculty WHERE COALESCE(is_active, 1) = 1 ORDER BY sort_order ASC, id ASC"),
+            "technical_staff": fetch_table(conn, "SELECT * FROM technical_staff WHERE COALESCE(is_active, 1) = 1 ORDER BY sort_order ASC, id ASC"),
+            "research_guides": fetch_table(conn, "SELECT * FROM research_guides WHERE COALESCE(is_active, 1) = 1 ORDER BY sort_order ASC, id ASC"),
+            "phd_awarded": fetch_table(conn, "SELECT * FROM phd_awarded WHERE COALESCE(is_active, 1) = 1 ORDER BY sort_order ASC, id ASC"),
+            "phd_students": fetch_table(conn, "SELECT * FROM phd_students WHERE COALESCE(is_active, 1) = 1 ORDER BY sort_order ASC, id ASC"),
+            "mous": fetch_table(conn, "SELECT * FROM mous WHERE COALESCE(is_active, 1) = 1 ORDER BY sort_order ASC, id ASC"),
+            "syllabi": fetch_table(conn, "SELECT * FROM syllabi WHERE COALESCE(is_active, 1) = 1 ORDER BY sort_order ASC, id ASC"),
+            "approvals": fetch_table(conn, "SELECT * FROM approvals WHERE COALESCE(is_active, 1) = 1 ORDER BY sort_order ASC, id ASC"),
+            "recognitions": fetch_table(conn, "SELECT * FROM recognitions WHERE COALESCE(is_active, 1) = 1 ORDER BY sort_order ASC, id ASC"),
+            "banners": fetch_table(conn, "SELECT * FROM banners WHERE COALESCE(is_active, 1) = 1 ORDER BY sort_order ASC, id ASC"),
+            "news_items": fetch_table(conn, "SELECT * FROM news_items WHERE COALESCE(is_active, 1) = 1 ORDER BY sort_order ASC, id DESC"),
+            "placement_stats": fetch_table(conn, "SELECT * FROM placement_stats WHERE COALESCE(is_active, 1) = 1 ORDER BY sort_order ASC, id ASC"),
+            "conference_presentations": fetch_table(conn, "SELECT * FROM conference_presentations WHERE COALESCE(is_active, 1) = 1 ORDER BY sort_order ASC, id ASC"),
+            "cesst_personnel": fetch_table(conn, "SELECT * FROM cesst_personnel WHERE COALESCE(is_active, 1) = 1 ORDER BY sort_order ASC, id ASC"),
+            "cesst_projects": fetch_table(conn, "SELECT * FROM cesst_projects WHERE COALESCE(is_active, 1) = 1 ORDER BY sort_order ASC, id ASC"),
+            "cesst_events": fetch_table(conn, "SELECT * FROM cesst_events WHERE COALESCE(is_active, 1) = 1 ORDER BY sort_order ASC, id DESC"),
+            "courses": fetch_table(conn, "SELECT * FROM courses WHERE COALESCE(is_active, 1) = 1 ORDER BY sort_order ASC, id ASC"),
+            "events": fetch_table(conn, "SELECT * FROM events WHERE COALESCE(is_active, 1) = 1 ORDER BY event_date DESC, id DESC"),
+            "gallery": fetch_table(conn, "SELECT * FROM gallery WHERE COALESCE(is_active, 1) = 1 ORDER BY id DESC"),
+            "testimonials": fetch_table(conn, "SELECT * FROM testimonials WHERE COALESCE(is_active, 1) = 1 ORDER BY id ASC"),
+            "placement_brochures": fetch_table(conn, "SELECT * FROM placement_brochures WHERE COALESCE(is_active, 1) = 1 ORDER BY sort_order ASC, id ASC"),
+            "placement_coordinators": fetch_table(conn, "SELECT * FROM placement_coordinators WHERE COALESCE(is_active, 1) = 1 ORDER BY sort_order ASC, id ASC"),
         }
         payload = json.dumps(data).encode("utf-8")
         with _CACHE_LOCK:
@@ -660,6 +696,31 @@ class ShiptechServerHandler(http.server.SimpleHTTPRequestHandler):
             with open(out_path, "wb") as f:
                 f.write(raw_bytes)
             self.send_json({"ok": True, "path": f"{rel_dir}/{safe_name}", "size_kb": round(len(raw_bytes) / 1024.0, 1)})
+            return
+
+        if path == "/api/admin/toggle-active":
+            try:
+                body = self.read_json(max_bytes=4096)
+            except Exception:
+                self.send_json({"ok": False, "error": "Invalid toggle payload"}, status=400)
+                return
+            table = str(body.get("table", ""))
+            try:
+                rec_id = int(body.get("id", 0))
+            except (TypeError, ValueError):
+                rec_id = 0
+            is_active = 1 if body.get("is_active") else 0
+            if table not in ALLOWED_TABLES or table == "inquiries" or rec_id <= 0:
+                self.send_json({"ok": False, "error": "Invalid table or record ID"}, status=400)
+                return
+            conn = get_db()
+            try:
+                conn.execute(f"UPDATE {table} SET is_active = ? WHERE id = ?", (is_active, rec_id))
+                conn.commit()
+                invalidate_cache()
+                self.send_json({"ok": True, "id": rec_id, "is_active": is_active})
+            finally:
+                conn.close()
             return
 
         if path == "/api/admin/delete":

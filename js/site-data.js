@@ -402,8 +402,17 @@
         }
     }
 
-    function applySiteData(data) {
-        if (!data) return;
+    function applySiteData(rawData) {
+        if (!rawData) return;
+        // Filter out disabled items (is_active === 0) across all content arrays on every host
+        var data = Object.assign({}, rawData);
+        Object.keys(data).forEach(function (k) {
+            if (Array.isArray(data[k]) && k !== 'inquiries') {
+                data[k] = data[k].filter(function (row) {
+                    return row && (row.is_active === undefined || row.is_active === null || Number(row.is_active) !== 0);
+                });
+            }
+        });
         var s = data.settings || {};
 
         // Header & Footer settings
@@ -1602,6 +1611,71 @@
         // Placement Coordinators (placement.php)
         var facCoordGrid = document.getElementById('faculty-placement-coordinators');
         var stuCoordGrid = document.getElementById('student-placement-coordinators');
+
+        // Newsroom Grid (news.php) — prepend live backend news_items so backend additions appear immediately
+        var newsroomGrid = document.getElementById('newsroom-grid');
+        if (newsroomGrid && Array.isArray(data.news_items)) {
+            var dbNewsWrap = document.getElementById('db-newsroom-items');
+            if (!dbNewsWrap) {
+                dbNewsWrap = document.createElement('div');
+                dbNewsWrap.id = 'db-newsroom-items';
+                dbNewsWrap.className = 'row g-4 mb-4';
+                newsroomGrid.parentNode.insertBefore(dbNewsWrap, newsroomGrid);
+            }
+            if (data.news_items.length > 0) {
+                dbNewsWrap.style.display = '';
+                dbNewsWrap.innerHTML = data.news_items.map(function (n) {
+                    var href = normHref(n.file_url || '#');
+                    var thumb = n.image || 'img/cusat.jpg';
+                    return (
+                        '<div class="col-lg-6">' +
+                        '  <a class="newsroom-card" href="' + esc(href) + '"' + (href && href !== '#' ? ' target="_blank" rel="noopener noreferrer"' : '') + '>' +
+                        '    <div class="newsroom-thumb-box">' +
+                        '      <img src="' + esc(thumb) + '" alt="' + esc(n.title) + '" loading="lazy">' +
+                        '    </div>' +
+                        '    <div class="newsroom-content">' +
+                        (n.news_date ? '      <span class="badge rounded-pill mb-2" style="background:#e0f2fe; color:#0369a1; font-size:11px; width:fit-content;"><i class="fa-regular fa-calendar me-1"></i>' + esc(n.news_date) + '</span>' : '') +
+                        '      <h5 class="fw-bold text-dark mb-2" style="font-size:16px; line-height:1.4;">' + esc(n.title) + '</h5>' +
+                        (n.summary ? '      <p class="small text-muted mb-2" style="line-height:1.55;">' + esc(n.summary) + '</p>' : '') +
+                        '      <span class="small fw-bold text-primary mt-auto">Read Bulletin <i class="fa fa-arrow-right ms-1"></i></span>' +
+                        '    </div>' +
+                        '  </a>' +
+                        '</div>'
+                    );
+                }).join('');
+            } else {
+                dbNewsWrap.style.display = 'none';
+                dbNewsWrap.innerHTML = '';
+            }
+        }
+
+        // Placement Statistics (placement-statistics-btech.php & placement-statistics-mtech.php)
+        var btechStatsGrid = document.getElementById('placement-stats-btech-grid');
+        var mtechStatsGrid = document.getElementById('placement-stats-mtech-grid');
+        if ((btechStatsGrid || mtechStatsGrid) && Array.isArray(data.placement_stats)) {
+            var renderStatsCards = function (items, colClass, badgeText) {
+                return items.map(function (st) {
+                    return (
+                        '<div class="' + colClass + '">' +
+                        '  <div class="doc-bento-card text-center align-items-center h-100">' +
+                        (st.image ? '    <img src="' + esc(st.image) + '" alt="' + esc(st.batch_title) + '" class="img-fluid rounded-3 mb-3" style="max-height:150px; object-fit:cover; width:100%;">' : '    <div class="doc-bento-icon mb-3"><i class="fa fa-user-graduate"></i></div>') +
+                        '    <span class="person-role-pill mx-auto mb-2">' + esc(badgeText) + '</span>' +
+                        '    <h3 style="color:#09152f; font-weight:800;" class="mb-2">' + esc(st.batch_title) + '</h3>' +
+                        (st.highlights ? '    <p class="small text-muted mb-0" style="line-height:1.5;">' + esc(st.highlights) + '</p>' : '') +
+                        '  </div>' +
+                        '</div>'
+                    );
+                }).join('');
+            };
+            if (btechStatsGrid) {
+                var bItems = data.placement_stats.filter(function (x) { return String(x.programme || '').toLowerCase().indexOf('b.tech') !== -1 || String(x.programme || '').toLowerCase().indexOf('btech') !== -1; });
+                if (bItems.length > 0) btechStatsGrid.innerHTML = renderStatsCards(bItems, 'col-lg-3 col-sm-6', 'B.Tech NA&SB');
+            }
+            if (mtechStatsGrid) {
+                var mItems = data.placement_stats.filter(function (x) { return String(x.programme || '').toLowerCase().indexOf('m.tech') !== -1 || String(x.programme || '').toLowerCase().indexOf('mtech') !== -1; });
+                if (mItems.length > 0) mtechStatsGrid.innerHTML = renderStatsCards(mItems, 'col-lg-4 col-sm-6', 'M.Tech CASAD');
+            }
+        }
         if ((facCoordGrid || stuCoordGrid) && Array.isArray(data.placement_coordinators)) {
             var renderCoordCard = function (c, isStudent) {
                 var roleLabel = isStudent ? 'Student Coordinator' : 'Faculty Coordinator';

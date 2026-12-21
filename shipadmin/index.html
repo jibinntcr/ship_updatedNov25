@@ -2128,8 +2128,19 @@
         try { if (init && init.body) body = JSON.parse(init.body); } catch (e) {}
         var db = getStore();
 
-        if (url.indexOf("/api/public-data") !== -1 || url.indexOf("/api/admin/all") !== -1) {
+        if (url.indexOf("/api/admin/all") !== -1) {
             return jsonResp(db, 200);
+        }
+        if (url.indexOf("/api/public-data") !== -1) {
+            var pubDb = Object.assign({}, db);
+            Object.keys(pubDb).forEach(function(k) {
+                if (Array.isArray(pubDb[k]) && k !== "inquiries") {
+                    pubDb[k] = pubDb[k].filter(function(r) {
+                        return r && (r.is_active === undefined || r.is_active === null || Number(r.is_active) !== 0);
+                    });
+                }
+            });
+            return jsonResp(pubDb, 200);
         }
         if (url.indexOf("/api/login") !== -1 && method === "POST") {
             var defaultHash = "61cbd5479ebd6e65c4582ccf12372e87b7c355ef0888122e43d7477b26bdd258";
@@ -2178,6 +2189,19 @@
         if (url.indexOf("/api/admin/upload") !== -1 && method === "POST") {
             var compressedPath = await compressImageForLocalDemo(body.data || "img/cusat.jpg");
             return jsonResp({ ok: true, path: compressedPath, size_kb: Math.round((compressedPath.length * 0.75) / 1024) }, 200);
+        }
+        if (url.indexOf("/api/admin/toggle-active") !== -1 && method === "POST") {
+            var tTbl = String(body.table || "");
+            var tId = parseInt(body.id, 10);
+            var tVal = body.is_active ? 1 : 0;
+            if (tTbl && tId > 0) {
+                db[tTbl] = (db[tTbl] || []).map(function(r) {
+                    return Number(r.id) === tId ? Object.assign({}, r, { is_active: tVal }) : r;
+                });
+                saveStore(db);
+                return jsonResp({ ok: true, id: tId, is_active: tVal }, 200);
+            }
+            return jsonResp({ ok: false, error: "Invalid table or ID" }, 400);
         }
         if (url.indexOf("/api/admin/delete") !== -1 && method === "POST") {
             var dTbl = String(body.table || "");
@@ -3208,6 +3232,69 @@ function renderCurrentTab() {
                 '</td></tr>';
         }).join('');
     }
+    applyRowVisibilityControls();
+}
+
+function applyRowVisibilityControls() {
+    if (!currentTab || currentTab === 'inquiries' || !schemas[currentTab]) return;
+    var tbody = document.getElementById('list-tbody');
+    if (!tbody) return;
+    var tabRows = dbData[currentTab] || [];
+    tbody.querySelectorAll('tr').forEach(function (tr) {
+        var editBtn = tr.querySelector('button[onclick^="openModal("]');
+        if (!editBtn) return;
+        var m = String(editBtn.getAttribute('onclick') || '').match(/openModal\((\d+)\)/);
+        if (!m) return;
+        var rid = parseInt(m[1], 10);
+        var rec = tabRows.find(function (x) { return Number(x.id) === rid; });
+        if (!rec) return;
+        var isAct = (rec.is_active === undefined || rec.is_active === null) ? 1 : Number(rec.is_active);
+        var nextState = isAct === 0 ? 1 : 0;
+
+        // Add 1-click Disable / Enable toggle button right beside Edit
+        var toggleBtn = document.createElement('button');
+        toggleBtn.type = 'button';
+        toggleBtn.className = 'action-btn me-1';
+        toggleBtn.title = isAct === 0 ? 'Enable (Show on Website)' : 'Disable (Hide from Website, Keep in Backend)';
+        toggleBtn.innerHTML = isAct === 0
+            ? '<i class="fa fa-eye-slash text-warning"></i>'
+            : '<i class="fa fa-eye text-success"></i>';
+        toggleBtn.setAttribute('onclick', "toggleRecordActive('" + currentTab + "', " + rid + ", " + nextState + ")");
+        editBtn.parentNode.insertBefore(toggleBtn, editBtn);
+
+        if (isAct === 0) {
+            tr.style.opacity = '0.65';
+            tr.style.background = '#fffbeb';
+            var titleCell = tr.querySelector('.fw-bold') || tr.querySelector('td:nth-child(2)') || tr.querySelector('td');
+            if (titleCell && !titleCell.querySelector('.hidden-site-badge')) {
+                var badge = document.createElement('span');
+                badge.className = 'badge bg-warning text-dark ms-2 hidden-site-badge';
+                badge.style.fontSize = '10px';
+                badge.innerHTML = '<i class="fa fa-eye-slash me-1"></i>Hidden on Site';
+                titleCell.appendChild(badge);
+            }
+        }
+    });
+}
+
+function toggleRecordActive(table, id, nextActive) {
+    fetch('/api/admin/toggle-active', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ table: table, id: id, is_active: nextActive })
+    })
+    .then(function (r) { return r.json(); })
+    .then(function (res) {
+        if (res && res.ok) {
+            showToast(nextActive ? 'Enabled — now visible on the live website!' : 'Disabled — hidden from the website (kept safely in backend).');
+            loadAllData();
+        } else {
+            alert((res && res.error) || 'Could not update visibility status.');
+        }
+    })
+    .catch(function (err) {
+        alert('Error updating visibility: ' + err.message);
+    });
 }
 
 function openModal(id) {
@@ -3215,22 +3302,51 @@ function openModal(id) {
     if (!schema) return;
     var record = null;
     if (id !== undefined && id !== null && id !== '') {
-        record = (dbData[currentTab] || []).find(function (x) { return Number(x.id) === Number(id); });
+        record = (dbData[currentTab] || []).find(function (x) {
+            return Number(x.id) === Number(id) || String(x.id) === String(id);
+        }) || null;
     }
-    document.getElementById('crud-id').value = (id !== undefined && id !== null) ? id : '';
-    document.getElementById('modal-title').textContent = (id ? 'Edit ' : 'Add New ') + schema.singular;
+    var isEditing = !!(id !== undefined && id !== null && id !== '');
+    document.getElementById('crud-id').value = isEditing ? String(id) : '';
+    document.getElementById('modal-title').textContent = (isEditing ? 'Edit ' : 'Add New ') + schema.singular;
 
-    var fieldsHtml = schema.fields.map(function (f) {
+    var modalFields = schema.fields.slice();
+    var hasActiveField = modalFields.some(function (f) { return f.name === 'is_active'; });
+    if (!hasActiveField && currentTab !== 'inquiries') {
+        modalFields.push({
+            name: 'is_active',
+            label: 'Website Visibility (Show or Hide on Public Site)',
+            type: 'visibility_select',
+            default: 1,
+            col: 12
+        });
+    }
+
+    var fieldsHtml = modalFields.map(function (f) {
         var val = record ? ((record[f.name] !== undefined && record[f.name] !== null) ? record[f.name] : '') : (f.default !== undefined ? f.default : '');
+        if (f.name === 'is_active' && (val === '' || val === null || val === undefined)) val = 1;
         var inputHtml = '';
         if (f.type === 'textarea') {
             inputHtml = '<textarea class="form-control" name="' + f.name + '" rows="3" ' + (f.required ? 'required' : '') + '>' + esc(val) + '</textarea>';
+        } else if (f.type === 'visibility_select') {
+            var activeNum = Number(val) === 0 ? 0 : 1;
+            inputHtml = '<select class="form-select form-control" name="is_active">' +
+                '<option value="1"' + (activeNum === 1 ? ' selected' : '') + '>Visible on Public Website (Active)</option>' +
+                '<option value="0"' + (activeNum === 0 ? ' selected' : '') + '>Disabled / Hidden from Website (Saved in Backend Only)</option>' +
+                '</select>';
         } else if (f.type === 'select') {
+            var valStr = String(val).trim();
+            var matched = false;
             var opts = (f.options || []).map(function (o) {
-                var sel = String(val) === String(o) ? ' selected' : '';
-                return '<option value="' + esc(o) + '"' + sel + '>' + esc(o) + '</option>';
-            }).join('');
-            inputHtml = '<select class="form-select form-control" name="' + f.name + '" ' + (f.required ? 'required' : '') + '>' + opts + '</select>';
+                var oStr = String(o).trim();
+                var isSel = (valStr === oStr || valStr.toLowerCase() === oStr.toLowerCase());
+                if (isSel) matched = true;
+                return '<option value="' + esc(o) + '"' + (isSel ? ' selected' : '') + '>' + esc(o) + '</option>';
+            });
+            if (valStr !== '' && !matched) {
+                opts.unshift('<option value="' + esc(valStr) + '" selected>' + esc(valStr) + '</option>');
+            }
+            inputHtml = '<select class="form-select form-control" name="' + f.name + '" ' + (f.required ? 'required' : '') + '>' + opts.join('') + '</select>';
         } else if (f.type === 'image') {
             var inputId = 'field-img-' + f.name;
             inputHtml = '<div class="input-group">' +
@@ -3266,9 +3382,12 @@ function openModal(id) {
             var pdfInputId = 'field-pdf-' + f.name;
             inputHtml = '<div class="input-group">' +
                 '<input type="text" class="form-control mono-font small" id="' + pdfInputId + '" name="' + f.name + '" value="' + esc(val) + '" ' + (f.required ? 'required' : '') + '>' +
-                '<label class="btn btn-outline-danger mb-0 fw-semibold"><i class="fa fa-file-pdf me-1"></i>Upload PDF (Max 25 MB) <input type="file" hidden accept=".pdf,application/pdf" onchange="uploadFileToInput(this, \'' + pdfInputId + '\')"></label>' +
+                '<label class="btn btn-outline-danger mb-0 fw-semibold"><i class="fa fa-file-pdf me-1"></i>Upload PDF (Max 32 MB) <input type="file" hidden accept=".pdf,application/pdf" onchange="uploadFileToInput(this, \'' + pdfInputId + '\')"></label>' +
                 '</div>' +
-                '<div class="form-text text-success small mt-1"><i class="fa fa-check-circle me-1"></i>Click "Upload PDF" to choose a PDF file from your computer (up to 25 MB).</div>';
+                '<div class="form-text text-success small mt-1"><i class="fa fa-check-circle me-1"></i>Click "Upload PDF" to choose a PDF file from your computer (up to 32 MB).</div>';
+        } else if (f.type === 'date') {
+            var isIsoDate = !val || /^\d{4}-\d{2}-\d{2}$/.test(String(val).trim());
+            inputHtml = '<input type="' + (isIsoDate ? 'date' : 'text') + '" class="form-control" name="' + f.name + '" value="' + esc(val) + '" ' + (f.required ? 'required' : '') + '>';
         } else {
             inputHtml = '<input type="' + f.type + '" class="form-control" name="' + f.name + '" value="' + esc(val) + '" ' + (f.required ? 'required' : '') + '>';
         }
@@ -3279,6 +3398,21 @@ function openModal(id) {
     }).join('');
 
     document.getElementById('modal-fields').innerHTML = fieldsHtml;
+    // Double-guarantee all fields are populated with the exact database values
+    var formEl = document.getElementById('crud-form');
+    if (record && formEl) {
+        modalFields.forEach(function (f) {
+            if (f.type === 'multi_image') return;
+            var el = formEl.elements[f.name];
+            if (!el) return;
+            var v = (record[f.name] !== undefined && record[f.name] !== null) ? record[f.name] : (f.name === 'is_active' ? 1 : '');
+            if (f.type === 'visibility_select') {
+                el.value = Number(v) === 0 ? '0' : '1';
+            } else if (el.tagName !== 'SELECT' || String(v) !== '') {
+                el.value = String(v);
+            }
+        });
+    }
     if (window.__multiPhotoState__) {
         Object.keys(window.__multiPhotoState__).forEach(function (mid) {
             if (document.getElementById(mid + '-grid')) {
@@ -3462,8 +3596,13 @@ document.getElementById('crud-form').addEventListener('submit', function (e) {
     if (idVal) payload.id = parseInt(idVal, 10);
     var formEl = e.target;
     schema.fields.forEach(function (f) {
-        payload[f.name] = formEl.elements[f.name].value;
+        if (formEl.elements[f.name]) {
+            payload[f.name] = formEl.elements[f.name].value;
+        }
     });
+    if (formEl.elements['is_active']) {
+        payload.is_active = parseInt(formEl.elements['is_active'].value, 10) ? 1 : 0;
+    }
 
     fetch('/api/admin/' + currentTab, {
         method: 'POST',

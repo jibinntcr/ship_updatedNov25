@@ -21,30 +21,30 @@ $ALLOWED_TABLES = [
         'name', 'designation', 'specialization', 'email', 'phone', 'image',
         'profile_url', 'facebook', 'twitter', 'linkedin', 'sort_order',
         'bio', 'address', 'iqac_url', 'interests', 'experience',
-        'education', 'publications', 'projects', 'other_info'
+        'education', 'publications', 'projects', 'other_info', 'is_active'
     ],
-    'technical_staff' => ['name', 'designation', 'email', 'phone', 'image', 'sort_order'],
-    'research_guides' => ['name', 'designation', 'research_areas', 'image', 'profile_url', 'sort_order'],
-    'phd_awarded' => ['name', 'thesis_title', 'supervisor', 'year_of_award', 'sort_order'],
-    'phd_students' => ['name', 'thesis_title', 'supervisor', 'year_of_registration', 'sort_order'],
-    'mous' => ['title', 'year', 'description', 'image', 'sort_order'],
-    'syllabi' => ['programme', 'title', 'file_url', 'sort_order'],
-    'approvals' => ['title', 'year_badge', 'description', 'file_url', 'sort_order'],
-    'recognitions' => ['name', 'designation', 'achievements', 'sort_order'],
-    'banners' => ['title', 'subtitle', 'image', 'sort_order'],
-    'news_items' => ['title', 'news_date', 'summary', 'image', 'file_url', 'sort_order'],
-    'placement_stats' => ['programme', 'batch_title', 'highlights', 'image', 'sort_order'],
-    'conference_presentations' => ['programme', 'title', 'image', 'sort_order'],
-    'cesst_personnel' => ['name', 'designation', 'image', 'sort_order'],
-    'cesst_projects' => ['project_type', 'title', 'details', 'sort_order'],
-    'cesst_events' => ['title', 'event_date', 'image', 'sort_order'],
-    'courses' => ['title', 'description', 'duration', 'image', 'link', 'sort_order'],
-    'events' => ['title', 'event_date', 'description', 'image', 'link'],
-    'gallery' => ['title', 'category', 'event_date', 'caption', 'image', 'photos'],
+    'technical_staff' => ['name', 'designation', 'email', 'phone', 'image', 'sort_order', 'is_active'],
+    'research_guides' => ['name', 'designation', 'research_areas', 'image', 'profile_url', 'sort_order', 'is_active'],
+    'phd_awarded' => ['name', 'thesis_title', 'supervisor', 'year_of_award', 'sort_order', 'is_active'],
+    'phd_students' => ['name', 'thesis_title', 'supervisor', 'year_of_registration', 'sort_order', 'is_active'],
+    'mous' => ['title', 'year', 'description', 'image', 'sort_order', 'is_active'],
+    'syllabi' => ['programme', 'title', 'file_url', 'sort_order', 'is_active'],
+    'approvals' => ['title', 'year_badge', 'description', 'file_url', 'sort_order', 'is_active'],
+    'recognitions' => ['name', 'designation', 'achievements', 'sort_order', 'is_active'],
+    'banners' => ['title', 'subtitle', 'image', 'sort_order', 'is_active'],
+    'news_items' => ['title', 'news_date', 'summary', 'image', 'file_url', 'sort_order', 'is_active'],
+    'placement_stats' => ['programme', 'batch_title', 'highlights', 'image', 'sort_order', 'is_active'],
+    'conference_presentations' => ['programme', 'title', 'image', 'sort_order', 'is_active'],
+    'cesst_personnel' => ['name', 'designation', 'image', 'sort_order', 'is_active'],
+    'cesst_projects' => ['project_type', 'title', 'details', 'sort_order', 'is_active'],
+    'cesst_events' => ['title', 'event_date', 'image', 'sort_order', 'is_active'],
+    'courses' => ['title', 'description', 'duration', 'image', 'link', 'sort_order', 'is_active'],
+    'events' => ['title', 'event_date', 'description', 'image', 'link', 'is_active'],
+    'gallery' => ['title', 'category', 'event_date', 'caption', 'image', 'photos', 'is_active'],
     'announcements' => ['title', 'link', 'is_active'],
-    'testimonials' => ['name', 'role', 'content', 'image'],
-    'placement_brochures' => ['title', 'file_path', 'image', 'sort_order'],
-    'placement_coordinators' => ['name', 'role_type', 'email', 'phone', 'sort_order'],
+    'testimonials' => ['name', 'role', 'content', 'image', 'is_active'],
+    'placement_brochures' => ['title', 'file_path', 'image', 'sort_order', 'is_active'],
+    'placement_coordinators' => ['name', 'role_type', 'email', 'phone', 'sort_order', 'is_active'],
     'inquiries' => ['type', 'name', 'email', 'subject_or_batch', 'category', 'message'],
 ];
 
@@ -87,6 +87,51 @@ function get_db($db_path) {
             if (!isset($f_cols[$fcol])) {
                 @$pdo->exec("ALTER TABLE faculty ADD COLUMN {$fcol} TEXT DEFAULT ''");
             }
+        }
+        // Auto-migrate universal is_active visibility flag on all content tables
+        $content_tables = [
+            'faculty', 'technical_staff', 'research_guides', 'phd_awarded', 'phd_students',
+            'mous', 'syllabi', 'approvals', 'recognitions', 'banners', 'news_items',
+            'placement_stats', 'conference_presentations', 'cesst_personnel', 'cesst_projects',
+            'cesst_events', 'courses', 'events', 'gallery', 'announcements', 'testimonials',
+            'placement_brochures', 'placement_coordinators'
+        ];
+        foreach ($content_tables as $ctbl) {
+            $t_cols = [];
+            foreach ($pdo->query("PRAGMA table_info({$ctbl})")->fetchAll() as $tc_row) {
+                $t_cols[$tc_row['name']] = true;
+            }
+            if (!empty($t_cols) && !isset($t_cols['is_active'])) {
+                @$pdo->exec("ALTER TABLE {$ctbl} ADD COLUMN is_active INTEGER NOT NULL DEFAULT 1");
+            }
+        }
+        // Auto-create optimal composite indexes for active + sorted queries
+        $index_sqls = [
+            'CREATE INDEX IF NOT EXISTS idx_faculty_active_sort ON faculty(is_active, sort_order ASC, id ASC)',
+            'CREATE INDEX IF NOT EXISTS idx_staff_active_sort ON technical_staff(is_active, sort_order ASC, id ASC)',
+            'CREATE INDEX IF NOT EXISTS idx_research_guides_active_sort ON research_guides(is_active, sort_order ASC, id ASC)',
+            'CREATE INDEX IF NOT EXISTS idx_phd_awarded_active_sort ON phd_awarded(is_active, sort_order ASC, id ASC)',
+            'CREATE INDEX IF NOT EXISTS idx_phd_students_active_sort ON phd_students(is_active, sort_order ASC, id ASC)',
+            'CREATE INDEX IF NOT EXISTS idx_mous_active_sort ON mous(is_active, sort_order ASC, id ASC)',
+            'CREATE INDEX IF NOT EXISTS idx_syllabi_active_sort ON syllabi(is_active, programme, sort_order ASC, id ASC)',
+            'CREATE INDEX IF NOT EXISTS idx_approvals_active_sort ON approvals(is_active, sort_order ASC, id ASC)',
+            'CREATE INDEX IF NOT EXISTS idx_recognitions_active_sort ON recognitions(is_active, sort_order ASC, id ASC)',
+            'CREATE INDEX IF NOT EXISTS idx_banners_active_sort ON banners(is_active, sort_order ASC, id ASC)',
+            'CREATE INDEX IF NOT EXISTS idx_news_items_active_sort ON news_items(is_active, sort_order ASC, id DESC)',
+            'CREATE INDEX IF NOT EXISTS idx_placement_stats_active_sort ON placement_stats(is_active, programme, sort_order ASC, id ASC)',
+            'CREATE INDEX IF NOT EXISTS idx_conf_pres_active_sort ON conference_presentations(is_active, programme, sort_order ASC, id ASC)',
+            'CREATE INDEX IF NOT EXISTS idx_cesst_personnel_active_sort ON cesst_personnel(is_active, sort_order ASC, id ASC)',
+            'CREATE INDEX IF NOT EXISTS idx_cesst_projects_active_sort ON cesst_projects(is_active, project_type, sort_order ASC, id ASC)',
+            'CREATE INDEX IF NOT EXISTS idx_cesst_events_active_sort ON cesst_events(is_active, sort_order ASC, id DESC)',
+            'CREATE INDEX IF NOT EXISTS idx_courses_active_sort ON courses(is_active, sort_order ASC, id ASC)',
+            'CREATE INDEX IF NOT EXISTS idx_events_active_date ON events(is_active, event_date DESC, id DESC)',
+            'CREATE INDEX IF NOT EXISTS idx_gallery_active_id ON gallery(is_active, id DESC)',
+            'CREATE INDEX IF NOT EXISTS idx_testimonials_active_id ON testimonials(is_active, id ASC)',
+            'CREATE INDEX IF NOT EXISTS idx_brochures_active_sort ON placement_brochures(is_active, sort_order ASC, id ASC)',
+            'CREATE INDEX IF NOT EXISTS idx_coordinators_active_sort ON placement_coordinators(is_active, role_type, sort_order ASC, id ASC)',
+        ];
+        foreach ($index_sqls as $isql) {
+            @$pdo->exec($isql);
         }
     } catch (Throwable $ignore) {}
     return $pdo;
@@ -215,29 +260,29 @@ try {
     if ($method === 'GET' && $route === '/api/public-data') {
         $data = [
             'settings' => fetch_settings($pdo),
-            'announcements' => fetch_table($pdo, 'SELECT * FROM announcements WHERE is_active = 1 ORDER BY id DESC'),
-            'faculty' => fetch_table($pdo, 'SELECT * FROM faculty ORDER BY sort_order ASC, id ASC'),
-            'technical_staff' => fetch_table($pdo, 'SELECT * FROM technical_staff ORDER BY sort_order ASC, id ASC'),
-            'research_guides' => fetch_table($pdo, 'SELECT * FROM research_guides ORDER BY sort_order ASC, id ASC'),
-            'phd_awarded' => fetch_table($pdo, 'SELECT * FROM phd_awarded ORDER BY sort_order ASC, id ASC'),
-            'phd_students' => fetch_table($pdo, 'SELECT * FROM phd_students ORDER BY sort_order ASC, id ASC'),
-            'mous' => fetch_table($pdo, 'SELECT * FROM mous ORDER BY sort_order ASC, id ASC'),
-            'syllabi' => fetch_table($pdo, 'SELECT * FROM syllabi ORDER BY sort_order ASC, id ASC'),
-            'approvals' => fetch_table($pdo, 'SELECT * FROM approvals ORDER BY sort_order ASC, id ASC'),
-            'recognitions' => fetch_table($pdo, 'SELECT * FROM recognitions ORDER BY sort_order ASC, id ASC'),
-            'banners' => fetch_table($pdo, 'SELECT * FROM banners ORDER BY sort_order ASC, id ASC'),
-            'news_items' => fetch_table($pdo, 'SELECT * FROM news_items ORDER BY sort_order ASC, id DESC'),
-            'placement_stats' => fetch_table($pdo, 'SELECT * FROM placement_stats ORDER BY sort_order ASC, id ASC'),
-            'conference_presentations' => fetch_table($pdo, 'SELECT * FROM conference_presentations ORDER BY sort_order ASC, id ASC'),
-            'cesst_personnel' => fetch_table($pdo, 'SELECT * FROM cesst_personnel ORDER BY sort_order ASC, id ASC'),
-            'cesst_projects' => fetch_table($pdo, 'SELECT * FROM cesst_projects ORDER BY sort_order ASC, id ASC'),
-            'cesst_events' => fetch_table($pdo, 'SELECT * FROM cesst_events ORDER BY sort_order ASC, id DESC'),
-            'courses' => fetch_table($pdo, 'SELECT * FROM courses ORDER BY sort_order ASC, id ASC'),
-            'events' => fetch_table($pdo, 'SELECT * FROM events ORDER BY event_date DESC, id DESC'),
-            'gallery' => fetch_table($pdo, 'SELECT * FROM gallery ORDER BY id DESC'),
-            'testimonials' => fetch_table($pdo, 'SELECT * FROM testimonials ORDER BY id ASC'),
-            'placement_brochures' => fetch_table($pdo, 'SELECT * FROM placement_brochures ORDER BY sort_order ASC, id ASC'),
-            'placement_coordinators' => fetch_table($pdo, 'SELECT * FROM placement_coordinators ORDER BY sort_order ASC, id ASC'),
+            'announcements' => fetch_table($pdo, 'SELECT * FROM announcements WHERE COALESCE(is_active, 1) = 1 ORDER BY id DESC'),
+            'faculty' => fetch_table($pdo, 'SELECT * FROM faculty WHERE COALESCE(is_active, 1) = 1 ORDER BY sort_order ASC, id ASC'),
+            'technical_staff' => fetch_table($pdo, 'SELECT * FROM technical_staff WHERE COALESCE(is_active, 1) = 1 ORDER BY sort_order ASC, id ASC'),
+            'research_guides' => fetch_table($pdo, 'SELECT * FROM research_guides WHERE COALESCE(is_active, 1) = 1 ORDER BY sort_order ASC, id ASC'),
+            'phd_awarded' => fetch_table($pdo, 'SELECT * FROM phd_awarded WHERE COALESCE(is_active, 1) = 1 ORDER BY sort_order ASC, id ASC'),
+            'phd_students' => fetch_table($pdo, 'SELECT * FROM phd_students WHERE COALESCE(is_active, 1) = 1 ORDER BY sort_order ASC, id ASC'),
+            'mous' => fetch_table($pdo, 'SELECT * FROM mous WHERE COALESCE(is_active, 1) = 1 ORDER BY sort_order ASC, id ASC'),
+            'syllabi' => fetch_table($pdo, 'SELECT * FROM syllabi WHERE COALESCE(is_active, 1) = 1 ORDER BY sort_order ASC, id ASC'),
+            'approvals' => fetch_table($pdo, 'SELECT * FROM approvals WHERE COALESCE(is_active, 1) = 1 ORDER BY sort_order ASC, id ASC'),
+            'recognitions' => fetch_table($pdo, 'SELECT * FROM recognitions WHERE COALESCE(is_active, 1) = 1 ORDER BY sort_order ASC, id ASC'),
+            'banners' => fetch_table($pdo, 'SELECT * FROM banners WHERE COALESCE(is_active, 1) = 1 ORDER BY sort_order ASC, id ASC'),
+            'news_items' => fetch_table($pdo, 'SELECT * FROM news_items WHERE COALESCE(is_active, 1) = 1 ORDER BY sort_order ASC, id DESC'),
+            'placement_stats' => fetch_table($pdo, 'SELECT * FROM placement_stats WHERE COALESCE(is_active, 1) = 1 ORDER BY sort_order ASC, id ASC'),
+            'conference_presentations' => fetch_table($pdo, 'SELECT * FROM conference_presentations WHERE COALESCE(is_active, 1) = 1 ORDER BY sort_order ASC, id ASC'),
+            'cesst_personnel' => fetch_table($pdo, 'SELECT * FROM cesst_personnel WHERE COALESCE(is_active, 1) = 1 ORDER BY sort_order ASC, id ASC'),
+            'cesst_projects' => fetch_table($pdo, 'SELECT * FROM cesst_projects WHERE COALESCE(is_active, 1) = 1 ORDER BY sort_order ASC, id ASC'),
+            'cesst_events' => fetch_table($pdo, 'SELECT * FROM cesst_events WHERE COALESCE(is_active, 1) = 1 ORDER BY sort_order ASC, id DESC'),
+            'courses' => fetch_table($pdo, 'SELECT * FROM courses WHERE COALESCE(is_active, 1) = 1 ORDER BY sort_order ASC, id ASC'),
+            'events' => fetch_table($pdo, 'SELECT * FROM events WHERE COALESCE(is_active, 1) = 1 ORDER BY event_date DESC, id DESC'),
+            'gallery' => fetch_table($pdo, 'SELECT * FROM gallery WHERE COALESCE(is_active, 1) = 1 ORDER BY id DESC'),
+            'testimonials' => fetch_table($pdo, 'SELECT * FROM testimonials WHERE COALESCE(is_active, 1) = 1 ORDER BY id ASC'),
+            'placement_brochures' => fetch_table($pdo, 'SELECT * FROM placement_brochures WHERE COALESCE(is_active, 1) = 1 ORDER BY sort_order ASC, id ASC'),
+            'placement_coordinators' => fetch_table($pdo, 'SELECT * FROM placement_coordinators WHERE COALESCE(is_active, 1) = 1 ORDER BY sort_order ASC, id ASC'),
         ];
         send_json($data);
     }
@@ -438,6 +483,19 @@ try {
             }
         }
         send_json(['ok' => true, 'path' => $rel_dir . '/' . $safe_name, 'size_kb' => round($file_size / 1024.0, 1)]);
+    }
+
+    // Firewall-safe POST toggle-active endpoint (enable/disable visibility on frontend without deleting)
+    if ($method === 'POST' && $route === '/api/admin/toggle-active') {
+        $table = (string)($body['table'] ?? '');
+        $rec_id = intval($body['id'] ?? 0);
+        $is_active = !empty($body['is_active']) ? 1 : 0;
+        if (!isset($ALLOWED_TABLES[$table]) || $table === 'inquiries' || $rec_id <= 0) {
+            send_json(['ok' => false, 'error' => 'Invalid table or record ID'], 400);
+        }
+        $stmt = $pdo->prepare("UPDATE {$table} SET is_active = ? WHERE id = ?");
+        $stmt->execute([$is_active, $rec_id]);
+        send_json(['ok' => true, 'id' => $rec_id, 'is_active' => $is_active]);
     }
 
     // Firewall-safe POST delete endpoint (avoids Apache/WAF blocking HTTP DELETE method)

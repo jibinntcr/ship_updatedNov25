@@ -64,7 +64,7 @@
                     <h2 class="maritime-section-heading">Select Graduating Batch (B.Tech)</h2>
                     <p class="maritime-section-lead">Click on an academic year below to inspect the official list of placed B.Tech. Naval Architecture &amp; Ship Building students and recruiting companies.</p>
                 </div>
-                <div class="row g-4 justify-content-center">
+                <div id="placement-stats-btech-grid" class="row g-4 justify-content-center">
                     <div class="col-lg-3 col-sm-6">
                         <a href="https://shiptech.cusat.ac.in/placed-students.php?id=2025" target="_blank" class="doc-bento-card text-center align-items-center">
                             <div class="doc-bento-icon mb-3"><i class="fa fa-user-graduate"></i></div>
