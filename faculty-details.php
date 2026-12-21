@@ -4,6 +4,7 @@
 <head>
     <meta charset="utf-8">
     <title>Faculty Profile | Department of Ship Technology, CUSAT</title>
+    <?php include('partials/og-meta.php'); ?>
     <meta content="width=device-width, initial-scale=1.0" name="viewport">
     <meta content="Faculty Profile, Naval Architecture, Ship Technology, CUSAT" name="keywords">
     <meta content="Detailed academic, research, and publication profile of faculty at the Department of Ship Technology, Cochin University of Science and Technology." name="description">

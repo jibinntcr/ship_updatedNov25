@@ -4,6 +4,7 @@
 <head>
     <meta charset="utf-8">
     <title>Placement Cell | Department of Ship Technology, CUSAT</title>
+    <?php include('partials/og-meta.php'); ?>
     <meta content="width=device-width, initial-scale=1.0" name="viewport">
     <meta content="Placement, Naval Architecture Jobs, Ship Technology CUSAT, Shipyards, Classification Societies" name="keywords">
     <meta content="Training and Placement Cell of the Department of Ship Technology, Cochin University of Science and Technology." name="description">

@@ -4,6 +4,7 @@
 <head>
     <meta charset="utf-8">
     <title>Memorandum Of Understanding (MoU) | Department of Ship Technology, CUSAT</title>
+    <?php include('partials/og-meta.php'); ?>
     <meta content="width=device-width, initial-scale=1.0" name="viewport">
     <meta content="MoU, Memorandum of Understanding, Cochin Shipyard, SMTU, ClassNK, UTAS Oman, Ship Technology CUSAT" name="keywords">
     <meta content="Memoranda of Understanding (MoUs) signed by the Department of Ship Technology, Cochin University of Science and Technology (CUSAT)." name="description">

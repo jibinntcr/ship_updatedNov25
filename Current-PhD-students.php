@@ -4,6 +4,7 @@
 <head>
     <meta charset="utf-8">
     <title>Current Ph.D. Students | Department of Ship Technology, CUSAT</title>
+    <?php include('partials/og-meta.php'); ?>
     <meta content="width=device-width, initial-scale=1.0" name="viewport">
     <meta content="Current PhD Students, Research Scholars, Naval Architecture, Ship Technology, CUSAT" name="keywords">
     <meta content="Current Ph.D. Research Scholars and ongoing doctoral research topics at the Department of Ship Technology, CUSAT." name="description">

@@ -4,6 +4,7 @@
 <head>
     <meta charset="utf-8">
     <title>Academics &amp; Programmes | Department of Ship Technology, CUSAT</title>
+    <?php include('partials/og-meta.php'); ?>
     <meta content="width=device-width, initial-scale=1.0" name="viewport">
     <meta content="Naval Architecture, Ship Building, CASAD, PhD, CUSAT" name="keywords">
     <meta content="Academic programmes offered by the Department of Ship Technology, CUSAT: B.Tech (NA&SB), M.Tech (CASAD), and Ph.D." name="description">

@@ -4,6 +4,7 @@
 <head>
     <meta charset="utf-8">
     <title>Ph.D. Awarded | Department of Ship Technology, CUSAT</title>
+    <?php include('partials/og-meta.php'); ?>
     <meta content="width=device-width, initial-scale=1.0" name="viewport">
     <meta content="PhD Awarded, Doctoral Theses, Naval Architecture, Ship Technology, CUSAT" name="keywords">
     <meta content="List of Ph.D. degrees awarded at the Department of Ship Technology, Cochin University of Science and Technology." name="description">

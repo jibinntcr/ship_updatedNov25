@@ -4,6 +4,7 @@
 <head>
     <meta charset="utf-8">
     <title>B.Tech Placement Statistics | Department of Ship Technology, CUSAT</title>
+    <?php include('partials/og-meta.php'); ?>
     <meta content="width=device-width, initial-scale=1.0" name="viewport">
     <link rel="shortcut icon" href="img/favicon.ico" />
     <link rel="preconnect" href="https://fonts.googleapis.com">

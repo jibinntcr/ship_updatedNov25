@@ -4,6 +4,7 @@
 <head>
     <meta charset="utf-8">
     <title>University Library | Department of Ship Technology, CUSAT</title>
+    <?php include('partials/og-meta.php'); ?>
     <meta content="width=device-width, initial-scale=1.0" name="viewport">
     <meta content="CUSAT University Library, Central Library, Digital Repository" name="keywords">
     <meta content="Cochin University of Science and Technology (CUSAT) Central Library resources for students and researchers." name="description">

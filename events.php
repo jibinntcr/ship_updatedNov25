@@ -4,6 +4,7 @@
 <head>
     <meta charset="utf-8">
     <title>Events &amp; Achievements | Department of Ship Technology, CUSAT</title>
+    <?php include('partials/og-meta.php'); ?>
     <meta content="width=device-width, initial-scale=1.0" name="viewport">
     <meta content="Events, Achievements, RINA Award, ClassNK, SNAS, Shiptech CUSAT" name="keywords">
     <meta content="Department events, technical symposia, student achievements, and workshops at the Department of Ship Technology, CUSAT." name="description">

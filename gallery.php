@@ -4,6 +4,7 @@
 <head>
     <meta charset="utf-8">
     <title>Visual Archive &amp; Gallery | Department of Ship Technology, CUSAT</title>
+    <?php include('partials/og-meta.php'); ?>
     <meta content="width=device-width, initial-scale=1.0" name="viewport">
     <meta content="Department of Ship Technology CUSAT Gallery, Naval Architecture Events, Convocation, INS Vikrant Visit, Golden Jubilee" name="keywords">
     <meta content="Explore the official visual archive, event albums, naval visits, convocation ceremonies, and campus life of the Department of Ship Technology at CUSAT." name="description">

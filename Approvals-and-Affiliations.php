@@ -4,6 +4,7 @@
 <head>
     <meta charset="utf-8">
     <title>Approvals &amp; Affiliations | Department of Ship Technology, CUSAT</title>
+    <?php include('partials/og-meta.php'); ?>
     <meta content="width=device-width, initial-scale=1.0" name="viewport">
     <meta content="AICTE Approval, NBA Accreditation, Mandatory Disclosure, PSO, PO, PEO, Shiptech CUSAT" name="keywords">
     <meta content="Statutory approvals, NBA accreditations, AICTE EOA reports, and programme outcomes of the Department of Ship Technology, CUSAT." name="description">

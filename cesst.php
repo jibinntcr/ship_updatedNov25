@@ -4,6 +4,7 @@
 <head>
     <meta charset="utf-8">
     <title>CESST (Tarani) — Centre of Excellence in Sustainable Shipbuilding Technology | CUSAT &amp; CSL</title>
+    <?php include('partials/og-meta.php'); ?>
     <meta content="width=device-width, initial-scale=1.0" name="viewport">
     <meta content="CESST, Tarani, Centre of Excellence in Sustainable Shipbuilding Technology, Cochin Shipyard Ltd CSR, Department of Ship Technology, CUSAT" name="keywords">
     <meta content="Centre of Excellence in Sustainable Shipbuilding Technology (CESST - Tarani), established at the Department of Ship Technology, CUSAT as a CSR initiative from Cochin Shipyard Limited (CSL)." name="description">

@@ -4,6 +4,7 @@
 <head>
     <meta charset="utf-8">
     <title>Department Research &amp; Facilities | Department of Ship Technology, CUSAT</title>
+    <?php include('partials/og-meta.php'); ?>
     <meta content="width=device-width, initial-scale=1.0" name="viewport">
     <meta content="Research Facilities, CHASE Lab, Instrumentation Lab, Model Making Lab, Strength of Materials Lab, Fluid Mechanics Lab, Welding Lab, Ship Technology, CUSAT" name="keywords">
     <meta content="Research laboratories and computational facilities at the Department of Ship Technology, CUSAT." name="description">

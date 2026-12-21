@@ -4,6 +4,7 @@
 <head>
     <meta charset="utf-8">
     <title>Technical Staff | Department of Ship Technology, CUSAT</title>
+    <?php include('partials/og-meta.php'); ?>
     <meta content="width=device-width, initial-scale=1.0" name="viewport">
     <meta content="Technical Staff, Laboratories, Ship Technology, CUSAT" name="keywords">
     <meta content="Technical and administrative staff of the Department of Ship Technology, Cochin University of Science and Technology." name="description">

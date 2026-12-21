@@ -4,6 +4,7 @@
 <head>
     <meta charset="utf-8">
     <title>News Article | Department of Ship Technology</title>
+    <?php include('partials/og-meta.php'); ?>
     <meta content="width=device-width, initial-scale=1.0" name="viewport">
 
     <!-- Favicon -->

@@ -4,6 +4,7 @@
 <head>
     <meta charset="utf-8">
     <title>Connect &amp; Collaborations | Department of Ship Technology, CUSAT</title>
+    <?php include('partials/og-meta.php'); ?>
     <meta content="width=device-width, initial-scale=1.0" name="viewport">
     <meta content="DOSTAS, DESCON, SNAS, MoU, Rostock University, Indian Navy, Shiptech CUSAT" name="keywords">
     <meta content="Connect with the Department of Ship Technology, CUSAT alumni network (DOSTAS), industrial consultancy (DESCON), and academic collaborations." name="description">

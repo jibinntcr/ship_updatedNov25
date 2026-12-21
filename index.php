@@ -4,6 +4,7 @@
 <head>
     <meta charset="utf-8">
     <title>Department of Ship Technology | CUSAT</title>
+    <?php include('partials/og-meta.php'); ?>
     <meta content="width=device-width, initial-scale=1.0" name="viewport">
     <meta content="https://shiptech.cusat.ac.in/" name="url">
     <meta content="Naval Architecture, Ship Building Colleges in Kochi, Kerala" name="title">
