@@ -514,6 +514,25 @@
             border-color: #fecaca;
         }
 
+        #list-tbody td.text-end,
+        #list-thead th.text-end {
+            white-space: nowrap;
+            width: 1%;
+        }
+
+        #list-tbody td.text-end > div {
+            display: inline-flex;
+            align-items: center;
+            justify-content: flex-end;
+            flex-wrap: nowrap;
+            gap: 6px;
+        }
+
+        #list-tbody td.text-end .action-btn {
+            margin: 0 !important;
+            flex-shrink: 0;
+        }
+
         .index-pill {
             display: inline-flex;
             align-items: center;
